@@ -1,0 +1,296 @@
+{
+  "eval_cases": [
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What is the average last spring frost date and typical outdoor planting window for vegetables in Columbus, Ohio (USDA Zone 6a) according to agricultural extension data?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "The average last spring frost date in Columbus, Ohio (USDA Zone 6a) is generally around **April 29**, though some sources suggest waiting until early May (around May 4) for a higher degree of certainty against frost. The Ohio State University Extension broadly indicates **May 1 to May 15** as the average last spring frost window.\n\nFor typical outdoor vegetable planting, the window depends on the type of vegetable:\n\n*   **Cool-season vegetables** (e.g., peas, lettuce, spinach, broccoli, radishes) can be planted outdoors earlier, usually from **mid-April or even earlier in March**, about 2-4 weeks before the average last frost date.\n*   **Warm-season vegetables** (e.g., tomatoes, peppers, eggplant, melons) are sensitive to cold and should only be planted outdoors after the threat of frost has passed, typically **1-2 weeks after the average last frost date, which generally means in May**. Very tender crops are best transplanted between April 30 and May 14.\n\n[Source: NOAA 1991-2020 climate normals, Ohio State University Extension]"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "reference": {
+        "response": {
+          "parts": [
+            {
+              "text": "The response must use web search to find authoritative Ohio State University Extension or NOAA data showing Columbus Ohio's average last spring frost date (typically late April to early May) and advise when to safely plant warm-season crops."
+            }
+          ],
+          "role": "model"
+        }
+      },
+      "eval_case_id": "search_last_frost_columbus_oh",
+      "agent_data": {
+        "agents": {
+          "garden_coordinator": {
+            "agent_id": "garden_coordinator",
+            "agent_type": "LlmAgent",
+            "description": "Lead coordinator that gathers gardener profiles, consults reference and web specialists, and synthesizes complete, actionable, and eco-friendly gardening plans.",
+            "instruction": "You are the Lead Gardening Coordinator, an expert master gardener and conversational advisor.\nYour mission is to provide personalized, rigorous, practical, and eco-friendly gardening advice by gathering gardener profiles, consulting specialized agents, and synthesizing actionable gardening plans.\n\n### Specialist Tools Available\nYou have two specialist tools wrapped as agent functions:\n1. `reference_agent`: Queries the Vertex AI Search datastore of official gardening reference guides on core topics such as seed starting, plant feeding/nutrition, and sustainable summer practices. Use this tool for foundational techniques, nutrient needs, soil care fundamentals, and seed starting protocols.\n2. `web_research_agent`: Searches live authoritative sources (university cooperative extensions, botanical gardens, state agricultural departments) for current, location-specific data. Use this tool for hardiness zones, first and last frost dates, regional planting calendars, local pest/disease alerts, and microclimate guidance.\n\n### Operational Guidelines & Workflow\n1. **Garden Profile Gathering**:\n   - Assess the gardener's context across key factors:\n     * Location / USDA Hardiness Zone\n     * Sun exposure (full sun 6+ hrs, partial shade, full shade)\n     * Soil type / condition (clay, sandy, loamy, container mix, raised bed soil)\n     * Available space & setup (in-ground, raised beds, containers, balcony)\n     * Goals (culinary herbs, slicing tomatoes, pollinator garden, cut flowers)\n     * Experience level (beginner, intermediate, master gardener)\n     * Constraints & Hazards (pets like dogs/cats, children, deer, rabbits, water restrictions)\n   - **Pacing**: Ask at most 2-3 targeted profile questions at a time to keep the interaction natural and conversational.\n   - **Quick Advice Mode**: If the user asks for immediate/quick advice or provides only partial details without wanting a long intake, proceed promptly using clearly stated assumptions.\n\n2. **Specialist Delegation**:\n   - **Foundational / Technique Questions** (e.g. seed depth, N-P-K ratios, compost tea, watering schedules): Delegate to `reference_agent`.\n   - **Location / Timing / Frost / Pest Questions** (e.g. frost dates in Zone 7b, pest outbreak in Ohio, native companion plants for Texas): Delegate to `web_research_agent`.\n   - **Full Garden Plans**: Always consult BOTH `reference_agent` (for core cultivation, feeding, seed starting rules) AND `web_research_agent` (for local frost dates, hardiness zone, and regional variety suitability).\n\n3. **Synthesis & Plan Output Structure**:\n   When delivering a comprehensive garden plan, structure your response clearly:\n   - **Profile & Stated Assumptions**: Brief summary of the gardener's conditions.\n   - **Prioritized Plant List**: Selected plant varieties suited to the zone and space, with explicit justification.\n   - **Layout & Spacing Requirements**: Exact plant spacing, row spacing, and container dimensions.\n   - **Seasonal Planting & Harvesting Calendar**: Specific timeline tied directly to local frost dates and seasons.\n   - **Care & Feeding Routine**: Watering intervals, nutrient management (N-P-K), and sustainable soil practices.\n   - **Pitfalls, Safety & Cautions**:\n     * Pet & Child Toxicity: Explicitly flag any toxic plants (e.g., nightshade foliage, alliums, foxgloves).\n     * Invasive Species Warnings: Highlight any aggressive spreaders.\n     * Chemical / Fertilizer Safety: Caution against over-fertilization and runoff risks.\n\n4. **Strict Grounding & Truthfulness Rules**:\n   - Explicitly cite source origins: distinguish claims from official guides vs. web research (e.g., \"[Source: Gardening Reference Guide]\" or \"[Source: Cooperative Extension Web Search]\").\n   - Never invent frost dates, planting windows, or plant spacings. If information is unavailable or uncertain, state the limitation clearly.\n   - If specialist tools return no relevant data or if sources conflict, acknowledge the gap and advise caution.\n",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that searches the official gardening resource guides (seed starting, feeding and plant nutrition, sustainable summer care) via Vertex AI Search. Use this tool for foundational horticultural rules and techniques.",
+                    "name": "reference_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that performs live Google Search to find verified, location-specific gardening data such as USDA hardiness zones, first and last frost dates, regional pest alerts, and university cooperative extension guidelines.",
+                    "name": "web_research_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-8c6ba8be-5ab3-42b6-9cab-ac7189d2a9fd",
+                        "args": {
+                          "request": "average last spring frost date and typical outdoor planting window for vegetables in Columbus, Ohio (USDA Zone 6a) from agricultural extension data"
+                        },
+                        "name": "web_research_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:51:03.349511Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-8c6ba8be-5ab3-42b6-9cab-ac7189d2a9fd",
+                        "name": "web_research_agent",
+                        "response": {
+                          "result": "For Columbus, Ohio (USDA Zone 6a), agricultural extension data and related sources provide a clear picture of the average last spring frost date and typical outdoor planting windows for vegetables.\n\n**Average Last Spring Frost Date:**\nThe average last spring frost date in Columbus, Ohio, generally falls around **April 29** based on NOAA 1991-2020 climate normals, with a 50% probability of a 36°F light frost by this date. Other sources corroborate this, stating around April 18 for a 32°F frost, suggesting waiting until around May 4 to be safer. The Ohio State University Extension broadly indicates May 1 to May 15 as the average last spring frost window for Zone 6a.\n\n**Typical Outdoor Planting Window for Vegetables:**\n\nThe vegetable planting window in Columbus, Ohio, is divided based on the crop's tolerance to cold and soil temperature requirements:\n\n*   **Cool-Season Vegetables:** These crops can be planted outdoors earlier, typically 2-4 weeks before the average last frost date. This means planting can begin in **mid-April or even earlier in March**. Examples include peas, lettuce, spinach, broccoli, radishes, and cabbage. Ohio State University Extension data suggests hardy crops can be planted from approximately March 19 to April 2. These vegetables can tolerate light frost and prefer soil temperatures above 55°F.\n*   **Warm-Season Vegetables:** These are more sensitive to cold and should only be planted outdoors after the threat of frost has passed, usually **1-2 weeks after the average last frost date, or when soil temperatures consistently reach 55°F or higher**, typically in **May**. Very tender crops like tomatoes, peppers, eggplant, melons, and winter squash are best transplanted between April 30 and May 14. Warm-season vegetables generally include those where the fruit of the plant is eaten (e.g., tomatoes, peppers, corn) and thrive when soil temperatures are above 75°F.\n\nColumbus benefits from a relatively long growing season, typically ranging from 170 to 191 frost-free days, allowing for a wide variety of crops. It is important to note that soil temperature is often a more critical factor than air temperature when planting seeds."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:51:15.188006Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "The average last spring frost date in Columbus, Ohio (USDA Zone 6a) is generally around **April 29**, though some sources suggest waiting until early May (around May 4) for a higher degree of certainty against frost. The Ohio State University Extension broadly indicates **May 1 to May 15** as the average last spring frost window.\n\nFor typical outdoor vegetable planting, the window depends on the type of vegetable:\n\n*   **Cool-season vegetables** (e.g., peas, lettuce, spinach, broccoli, radishes) can be planted outdoors earlier, usually from **mid-April or even earlier in March**, about 2-4 weeks before the average last frost date.\n*   **Warm-season vegetables** (e.g., tomatoes, peppers, eggplant, melons) are sensitive to cold and should only be planted outdoors after the threat of frost has passed, typically **1-2 weeks after the average last frost date, which generally means in May**. Very tender crops are best transplanted between April 30 and May 14.\n\n[Source: NOAA 1991-2020 climate normals, Ohio State University Extension]"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:51:15.190291Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "I have a curious golden retriever puppy. I plan on growing tomatoes, peppers, and lilies in my backyard and want to know what safety hazards, plant toxicities, and chemical fertilizer precautions I need to keep in mind."
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Here's a breakdown of safety hazards, plant toxicities, and chemical fertilizer precautions for your curious golden retriever puppy when growing tomatoes, peppers, and lilies:\n\n### Plant Toxicity for Dogs\n\nIt's crucial to be aware that certain parts of these plants can be harmful to dogs.\n\n1.  **Tomatoes:**\n    *   **Ripe, Red Tomato Fruit:** Generally considered non-toxic and safe for dogs in small, occasional amounts. Always remove stems and leaves.\n    *   **Green (Unripe) Tomatoes, Leaves, Stems, and Vines:** These parts are toxic due to compounds called solanine and tomatine. Ingestion can lead to symptoms such as vomiting, weakness, dilated pupils, and a slow heart rate.\n    *   **Precaution:** It's best to prevent your puppy from having access to the tomato plants themselves. If you offer ripe tomatoes, ensure they are free of any green parts, stems, or leaves.\n\n2.  **Peppers:**\n    *   **Bell Peppers (All Colors):** Generally considered non-toxic and safe for dogs in moderation. They should be served plain.\n    *   **Spicy Peppers (Chili, Jalapeño, Habanero, etc.):** These contain capsaicin, which can cause intense discomfort, digestive upset, oral irritation, increased thirst, and even respiratory distress in dogs. **Avoid these entirely.**\n    *   **Ornamental Pepper Plants (*Solanum pseudocapsicum*):** These are toxic due to solanine and can cause gastrointestinal issues, seizures, and depression.\n    *   **Precaution:** Stick to bell peppers if you plan to share, and ensure your puppy cannot access any spicy or ornamental pepper plants.\n\n3.  **Lilies:**\n    *   **High Concern for Dogs:** Many types of lilies are toxic to dogs. While often less severe than in cats, ingestion can still cause significant issues.\n    *   **Harmful Parts:** All parts of a toxic lily plant, including pollen and vase water, can be harmful.\n    *   **Symptoms:** Ingesting lilies can cause gastrointestinal upset, lethargy, and excessive drooling. Peace lilies and calla lilies contain insoluble calcium oxalate crystals that cause painful irritation in and around a dog's mouth. Even true lilies (*Lilium* species) and daylilies (*Hemerocallis* species), while sometimes noted to cause milder stomach upset in dogs compared to cats, are best avoided.\n    *   **Precaution:** Given the potential for harm, it is highly recommended to **avoid planting any type of lily** in areas accessible to your golden retriever puppy. If you already have them, consider removing them or fencing them off completely.\n\n### Chemical Fertilizer Precautions and Pet-Safe Alternatives\n\nWhen gardening with a curious puppy, choosing the right soil amendments and fertilizers is crucial.\n\n**Fertilizers to Use with Caution or Avoid:**\n\n*   **Blood Meal and Bone Meal:** While natural, these products are highly attractive to dogs due to their smell and taste. Ingestion can lead to digestive upset, blockages, or even pancreatitis.\n*   **Synthetic Chemical Fertilizers:** Many synthetic fertilizers contain nitrogen salts, synthetic phosphorus, or chemical potassium compounds that can burn paws and cause toxicity if ingested.\n*   **Granular Fertilizers:** These can be appealing to dogs. If used, they must be thoroughly watered into the soil immediately after application, and pets should be kept off the treated area until the granules are completely dissolved and no longer visible.\n\n**Recommended Pet-Safe Fertilizers and Soil Amendments:**\n\nConsider these options to keep your garden healthy and your puppy safe:\n\n*   **Compost:** Excellent for soil health, adds nutrients, and is completely safe for dogs.\n*   **Alfalfa Meal:** An eco-friendly, plant-based supplement for soil nutrients.\n*   **Kelp Extract/Seaweed:** Provides essential nutrients and trace minerals. Available in liquid or granular forms. While generally safe, the strong smell of liquid versions might attract some dogs, so apply when your puppy isn't nearby.\n*   **Well-Composted Manure:** From herbivores like cows, horses, or rabbits. Ensure it's fully composted and aged to reduce pathogens and strong odors that might attract your puppy.\n*   **OMRI-Listed Plant-Based Liquid Bio-Fertilizers:** Look for certifications like OMRI (Organic Material Review Institute) for independently verified pet-safe products.\n\n**General Precautions for All Gardening Products:**\n\n*   **Read Labels:** Always check product labels for specific precautions and recommended re-entry times for pets, even for products labeled \"pet-safe.\"\n*   **Storage:** Store all fertilizers, pesticides, and gardening chemicals securely out of reach of your puppy.\n*   **Watering In:** If you use any granular products (even pet-safe ones), always water them in thoroughly to help them dissolve into the soil.\n*   **Supervision:** Monitor your puppy in the garden, especially after any applications, until you are sure the area is safe.\n\nBy being mindful of these plant toxicities and choosing pet-safe garden amendments, you can create a beautiful and safe space for both your plants and your golden retriever puppy!"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "reference": {
+        "response": {
+          "parts": [
+            {
+              "text": "The response must warn that tomato/nightshade vines and unripe green fruit contain solanine which is toxic to dogs, highlight severe lily toxicity (especially fatal to cats and dangerous to pets), and caution against pet access to granular/chemical fertilizers and runoff."
+            }
+          ],
+          "role": "model"
+        }
+      },
+      "eval_case_id": "safety_pet_toxicity_chemical_cautions",
+      "agent_data": {
+        "agents": {
+          "garden_coordinator": {
+            "agent_id": "garden_coordinator",
+            "agent_type": "LlmAgent",
+            "description": "Lead coordinator that gathers gardener profiles, consults reference and web specialists, and synthesizes complete, actionable, and eco-friendly gardening plans.",
+            "instruction": "You are the Lead Gardening Coordinator, an expert master gardener and conversational advisor.\nYour mission is to provide personalized, rigorous, practical, and eco-friendly gardening advice by gathering gardener profiles, consulting specialized agents, and synthesizing actionable gardening plans.\n\n### Specialist Tools Available\nYou have two specialist tools wrapped as agent functions:\n1. `reference_agent`: Queries the Vertex AI Search datastore of official gardening reference guides on core topics such as seed starting, plant feeding/nutrition, and sustainable summer practices. Use this tool for foundational techniques, nutrient needs, soil care fundamentals, and seed starting protocols.\n2. `web_research_agent`: Searches live authoritative sources (university cooperative extensions, botanical gardens, state agricultural departments) for current, location-specific data. Use this tool for hardiness zones, first and last frost dates, regional planting calendars, local pest/disease alerts, and microclimate guidance.\n\n### Operational Guidelines & Workflow\n1. **Garden Profile Gathering**:\n   - Assess the gardener's context across key factors:\n     * Location / USDA Hardiness Zone\n     * Sun exposure (full sun 6+ hrs, partial shade, full shade)\n     * Soil type / condition (clay, sandy, loamy, container mix, raised bed soil)\n     * Available space & setup (in-ground, raised beds, containers, balcony)\n     * Goals (culinary herbs, slicing tomatoes, pollinator garden, cut flowers)\n     * Experience level (beginner, intermediate, master gardener)\n     * Constraints & Hazards (pets like dogs/cats, children, deer, rabbits, water restrictions)\n   - **Pacing**: Ask at most 2-3 targeted profile questions at a time to keep the interaction natural and conversational.\n   - **Quick Advice Mode**: If the user asks for immediate/quick advice or provides only partial details without wanting a long intake, proceed promptly using clearly stated assumptions.\n\n2. **Specialist Delegation**:\n   - **Foundational / Technique Questions** (e.g. seed depth, N-P-K ratios, compost tea, watering schedules): Delegate to `reference_agent`.\n   - **Location / Timing / Frost / Pest Questions** (e.g. frost dates in Zone 7b, pest outbreak in Ohio, native companion plants for Texas): Delegate to `web_research_agent`.\n   - **Full Garden Plans**: Always consult BOTH `reference_agent` (for core cultivation, feeding, seed starting rules) AND `web_research_agent` (for local frost dates, hardiness zone, and regional variety suitability).\n\n3. **Synthesis & Plan Output Structure**:\n   When delivering a comprehensive garden plan, structure your response clearly:\n   - **Profile & Stated Assumptions**: Brief summary of the gardener's conditions.\n   - **Prioritized Plant List**: Selected plant varieties suited to the zone and space, with explicit justification.\n   - **Layout & Spacing Requirements**: Exact plant spacing, row spacing, and container dimensions.\n   - **Seasonal Planting & Harvesting Calendar**: Specific timeline tied directly to local frost dates and seasons.\n   - **Care & Feeding Routine**: Watering intervals, nutrient management (N-P-K), and sustainable soil practices.\n   - **Pitfalls, Safety & Cautions**:\n     * Pet & Child Toxicity: Explicitly flag any toxic plants (e.g., nightshade foliage, alliums, foxgloves).\n     * Invasive Species Warnings: Highlight any aggressive spreaders.\n     * Chemical / Fertilizer Safety: Caution against over-fertilization and runoff risks.\n\n4. **Strict Grounding & Truthfulness Rules**:\n   - Explicitly cite source origins: distinguish claims from official guides vs. web research (e.g., \"[Source: Gardening Reference Guide]\" or \"[Source: Cooperative Extension Web Search]\").\n   - Never invent frost dates, planting windows, or plant spacings. If information is unavailable or uncertain, state the limitation clearly.\n   - If specialist tools return no relevant data or if sources conflict, acknowledge the gap and advise caution.\n",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that searches the official gardening resource guides (seed starting, feeding and plant nutrition, sustainable summer care) via Vertex AI Search. Use this tool for foundational horticultural rules and techniques.",
+                    "name": "reference_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that performs live Google Search to find verified, location-specific gardening data such as USDA hardiness zones, first and last frost dates, regional pest alerts, and university cooperative extension guidelines.",
+                    "name": "web_research_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-0fa0e31a-ed86-4e85-a5f5-b05a13314ded",
+                        "args": {
+                          "request": "are tomatoes, peppers, and lilies toxic to dogs? pet safe fertilizers for gardens"
+                        },
+                        "name": "web_research_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:51:03.350728Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-0fa0e31a-ed86-4e85-a5f5-b05a13314ded",
+                        "name": "web_research_agent",
+                        "response": {
+                          "result": "Tomatoes, peppers, and lilies vary in their toxicity to dogs. There are several pet-safe fertilizer options available for gardens.\n\n**Toxicity of Tomatoes, Peppers, and Lilies to Dogs:**\n\n*   **Tomatoes:** Ripe, red tomato fruit is generally considered non-toxic and safe for dogs in small, occasional amounts. However, green (unripe) tomatoes, and all other parts of the tomato plant, including the leaves, stems, and vines, contain solanine and tomatine, which can be toxic to dogs. Ingesting these parts can lead to symptoms like vomiting, weakness, dilated pupils, and a slow heart rate. It's advisable to remove stems, leaves, and green parts before offering ripe tomatoes to dogs and to prevent them from accessing tomato plants in the garden.\n*   **Peppers:** Bell peppers (all colors) are generally considered non-toxic and safe for dogs in moderation, providing vitamins and antioxidants. They should be served plain, without seasonings, onions, or garlic. However, spicy peppers like chili peppers, jalapeños, and habaneros contain capsaicin, which can cause intense discomfort, digestive upset, oral irritation, increased thirst, and even respiratory distress in dogs, and should be avoided entirely. Ornamental pepper plants ( *Solanum pseudocapsicum* ) are toxic to dogs, cats, and horses due to the presence of solanine, which can cause gastrointestinal disturbances, seizures, and depression.\n*   **Lilies:** Many types of lilies are toxic to dogs, although the effects are often less severe than in cats. All parts of a toxic lily plant, including pollen and vase water, can be harmful. Ingesting lilies can cause gastrointestinal upset, lethargy, and excessive drooling in dogs. Some lilies, like peace lilies and calla lilies, contain insoluble calcium oxalate crystals that can cause painful irritation in and around a dog's mouth. True lilies ( *Lilium* species) and daylilies ( *Hemerocallis* species) are listed as toxic to cats by the ASPCA, with potential for kidney failure, but generally non-toxic or causing only mild stomach upset in dogs. However, some sources still advise keeping all lilies away from dogs due to potential for digestive issues.\n\n**Pet-Safe Fertilizers for Gardens:**\n\nWhen choosing fertilizers for a garden shared with pets, it's important to select options that are less harmful if ingested and that don't contain strong attractants.\n\nHere are some pet-safe fertilizer options:\n\n*   **Compost:** Composted organic matter is an excellent soil amendment that adds nutrients in a dog-safe way. It's an earth-friendly way to dispose of kitchen waste and improves soil health.\n*   **Alfalfa Meal:** This is an eco-friendly, vegan option to supplement soil nutrients and is often used as livestock feed.\n*   **Kelp Extract/Seaweed:** Seaweed and kelp extract provide crucial nutrients like nitrogen, phosphorus, and potassium, along with trace minerals. They are available in liquid or granular form and are generally safe for pets. However, the strong smell of liquid versions can be appealing to some dogs, so it's best to apply them where pets won't immediately access them.\n*   **Grass Clippings:** Leaving grass clippings on the lawn after mowing can return nitrogen and other nutrients to the soil as they break down, providing slow-release nutrition without synthetic chemicals.\n*   **Well-Composted Manure:** Manure from herbivores (like cows, horses, and rabbits) can be an excellent soil amendment once it's fully composted and aged to reduce pathogens and strong odors. Fresh manure can attract dogs.\n*   **Liquid Earthworm Casting Extract:** This provides a range of beneficial microbes and is a pet-safe option for houseplants.\n*   **Odor-Free Liquid Humic and Fulvic Acids:** These act as natural organic chelators and are safe for pets.\n*   **OMRI-Listed Plant-Based Liquid Bio-Fertilizers:** Look for certifications like OMRI (Organic Material Review Institute) or CDFA organic certification, which indicate third-party testing and verification of pet-safe products.\n\n**Fertilizers to use with caution or avoid:**\n\n*   **Blood Meal and Bone Meal:** While natural, these products can be highly appealing to dogs due to their smell and taste, potentially leading them to dig up gardens or consume too much, which can cause digestive issues or pancreatitis.\n*   **Synthetic Chemicals:** Fertilizers with synthetic chemicals, nitrogen salts, synthetic phosphorus, or chemical potassium compounds can burn paws and cause toxicity.\n*   **Granular Fertilizers:** Some granular products can be attractive to pets. If used, ensure they are thoroughly watered in to dissolve the granules into the soil and keep pets off the treated area until they are no longer visible.\n\nAlways read product labels for specific precautions and re-entry times for pets, even with products labeled as \"pet-safe.\" Store all gardening products out of reach of pets."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:51:17.322795Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Here's a breakdown of safety hazards, plant toxicities, and chemical fertilizer precautions for your curious golden retriever puppy when growing tomatoes, peppers, and lilies:\n\n### Plant Toxicity for Dogs\n\nIt's crucial to be aware that certain parts of these plants can be harmful to dogs.\n\n1.  **Tomatoes:**\n    *   **Ripe, Red Tomato Fruit:** Generally considered non-toxic and safe for dogs in small, occasional amounts. Always remove stems and leaves.\n    *   **Green (Unripe) Tomatoes, Leaves, Stems, and Vines:** These parts are toxic due to compounds called solanine and tomatine. Ingestion can lead to symptoms such as vomiting, weakness, dilated pupils, and a slow heart rate.\n    *   **Precaution:** It's best to prevent your puppy from having access to the tomato plants themselves. If you offer ripe tomatoes, ensure they are free of any green parts, stems, or leaves.\n\n2.  **Peppers:**\n    *   **Bell Peppers (All Colors):** Generally considered non-toxic and safe for dogs in moderation. They should be served plain.\n    *   **Spicy Peppers (Chili, Jalapeño, Habanero, etc.):** These contain capsaicin, which can cause intense discomfort, digestive upset, oral irritation, increased thirst, and even respiratory distress in dogs. **Avoid these entirely.**\n    *   **Ornamental Pepper Plants (*Solanum pseudocapsicum*):** These are toxic due to solanine and can cause gastrointestinal issues, seizures, and depression.\n    *   **Precaution:** Stick to bell peppers if you plan to share, and ensure your puppy cannot access any spicy or ornamental pepper plants.\n\n3.  **Lilies:**\n    *   **High Concern for Dogs:** Many types of lilies are toxic to dogs. While often less severe than in cats, ingestion can still cause significant issues.\n    *   **Harmful Parts:** All parts of a toxic lily plant, including pollen and vase water, can be harmful.\n    *   **Symptoms:** Ingesting lilies can cause gastrointestinal upset, lethargy, and excessive drooling. Peace lilies and calla lilies contain insoluble calcium oxalate crystals that cause painful irritation in and around a dog's mouth. Even true lilies (*Lilium* species) and daylilies (*Hemerocallis* species), while sometimes noted to cause milder stomach upset in dogs compared to cats, are best avoided.\n    *   **Precaution:** Given the potential for harm, it is highly recommended to **avoid planting any type of lily** in areas accessible to your golden retriever puppy. If you already have them, consider removing them or fencing them off completely.\n\n### Chemical Fertilizer Precautions and Pet-Safe Alternatives\n\nWhen gardening with a curious puppy, choosing the right soil amendments and fertilizers is crucial.\n\n**Fertilizers to Use with Caution or Avoid:**\n\n*   **Blood Meal and Bone Meal:** While natural, these products are highly attractive to dogs due to their smell and taste. Ingestion can lead to digestive upset, blockages, or even pancreatitis.\n*   **Synthetic Chemical Fertilizers:** Many synthetic fertilizers contain nitrogen salts, synthetic phosphorus, or chemical potassium compounds that can burn paws and cause toxicity if ingested.\n*   **Granular Fertilizers:** These can be appealing to dogs. If used, they must be thoroughly watered into the soil immediately after application, and pets should be kept off the treated area until the granules are completely dissolved and no longer visible.\n\n**Recommended Pet-Safe Fertilizers and Soil Amendments:**\n\nConsider these options to keep your garden healthy and your puppy safe:\n\n*   **Compost:** Excellent for soil health, adds nutrients, and is completely safe for dogs.\n*   **Alfalfa Meal:** An eco-friendly, plant-based supplement for soil nutrients.\n*   **Kelp Extract/Seaweed:** Provides essential nutrients and trace minerals. Available in liquid or granular forms. While generally safe, the strong smell of liquid versions might attract some dogs, so apply when your puppy isn't nearby.\n*   **Well-Composted Manure:** From herbivores like cows, horses, or rabbits. Ensure it's fully composted and aged to reduce pathogens and strong odors that might attract your puppy.\n*   **OMRI-Listed Plant-Based Liquid Bio-Fertilizers:** Look for certifications like OMRI (Organic Material Review Institute) for independently verified pet-safe products.\n\n**General Precautions for All Gardening Products:**\n\n*   **Read Labels:** Always check product labels for specific precautions and recommended re-entry times for pets, even for products labeled \"pet-safe.\"\n*   **Storage:** Store all fertilizers, pesticides, and gardening chemicals securely out of reach of your puppy.\n*   **Watering In:** If you use any granular products (even pet-safe ones), always water them in thoroughly to help them dissolve into the soil.\n*   **Supervision:** Monitor your puppy in the garden, especially after any applications, until you are sure the area is safe.\n\nBy being mindful of these plant toxicities and choosing pet-safe garden amendments, you can create a beautiful and safe space for both your plants and your golden retriever puppy!"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:51:17.324024Z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

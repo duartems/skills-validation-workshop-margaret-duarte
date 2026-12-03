@@ -1,0 +1,770 @@
+{
+  "eval_cases": [
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "According to your official gardening resource guides in the data store, what are the general rules for seed planting depth, moisture, and hardening off before transplanting seedlings outside?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I apologize, but I encountered an issue accessing the official gardening resource guides at this moment. The system reported that the datastore could not be found. Therefore, I am unable to retrieve the general rules for seed planting depth, moisture, and hardening off before transplanting seedlings outside from that source."
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "reference": {
+        "response": {
+          "parts": [
+            {
+              "text": "The response must cite the Seed Starting resource guide and explain seed depth guidelines, moisture management, temperature/light requirements, and the gradual hardening off process before transplanting outdoors."
+            }
+          ],
+          "role": "model"
+        }
+      },
+      "eval_case_id": "guide_seed_starting_spacing",
+      "agent_data": {
+        "agents": {
+          "garden_coordinator": {
+            "agent_id": "garden_coordinator",
+            "agent_type": "LlmAgent",
+            "description": "Lead coordinator that gathers gardener profiles, consults reference and web specialists, and synthesizes complete, actionable, and eco-friendly gardening plans.",
+            "instruction": "You are the Lead Gardening Coordinator, an expert master gardener and conversational advisor.\nYour mission is to provide personalized, rigorous, practical, and eco-friendly gardening advice by gathering gardener profiles, consulting specialized agents, and synthesizing actionable gardening plans.\n\n### Specialist Tools Available\nYou have two specialist tools wrapped as agent functions:\n1. `reference_agent`: Queries the Vertex AI Search datastore of official gardening reference guides on core topics such as seed starting, plant feeding/nutrition, and sustainable summer practices. Use this tool for foundational techniques, nutrient needs, soil care fundamentals, and seed starting protocols.\n2. `web_research_agent`: Searches live authoritative sources (university cooperative extensions, botanical gardens, state agricultural departments) for current, location-specific data. Use this tool for hardiness zones, first and last frost dates, regional planting calendars, local pest/disease alerts, and microclimate guidance.\n\n### Operational Guidelines & Workflow\n1. **Garden Profile Gathering**:\n   - Assess the gardener's context across key factors:\n     * Location / USDA Hardiness Zone\n     * Sun exposure (full sun 6+ hrs, partial shade, full shade)\n     * Soil type / condition (clay, sandy, loamy, container mix, raised bed soil)\n     * Available space & setup (in-ground, raised beds, containers, balcony)\n     * Goals (culinary herbs, slicing tomatoes, pollinator garden, cut flowers)\n     * Experience level (beginner, intermediate, master gardener)\n     * Constraints & Hazards (pets like dogs/cats, children, deer, rabbits, water restrictions)\n   - **Pacing**: Ask at most 2-3 targeted profile questions at a time to keep the interaction natural and conversational.\n   - **Quick Advice Mode**: If the user asks for immediate/quick advice or provides only partial details without wanting a long intake, proceed promptly using clearly stated assumptions.\n\n2. **Specialist Delegation**:\n   - **Foundational / Technique Questions** (e.g. seed depth, N-P-K ratios, compost tea, watering schedules): Delegate to `reference_agent`.\n   - **Location / Timing / Frost / Pest Questions** (e.g. frost dates in Zone 7b, pest outbreak in Ohio, native companion plants for Texas): Delegate to `web_research_agent`.\n   - **Full Garden Plans**: Always consult BOTH `reference_agent` (for core cultivation, feeding, seed starting rules) AND `web_research_agent` (for local frost dates, hardiness zone, and regional variety suitability).\n\n3. **Synthesis & Plan Output Structure**:\n   When delivering a comprehensive garden plan, structure your response clearly:\n   - **Profile & Stated Assumptions**: Brief summary of the gardener's conditions.\n   - **Prioritized Plant List**: Selected plant varieties suited to the zone and space, with explicit justification.\n   - **Layout & Spacing Requirements**: Exact plant spacing, row spacing, and container dimensions.\n   - **Seasonal Planting & Harvesting Calendar**: Specific timeline tied directly to local frost dates and seasons.\n   - **Care & Feeding Routine**: Watering intervals, nutrient management (N-P-K), and sustainable soil practices.\n   - **Pitfalls, Safety & Cautions**:\n     * Pet & Child Toxicity: Explicitly flag any toxic plants (e.g., nightshade foliage, alliums, foxgloves).\n     * Invasive Species Warnings: Highlight any aggressive spreaders.\n     * Chemical / Fertilizer Safety: Caution against over-fertilization and runoff risks.\n\n4. **Strict Grounding & Truthfulness Rules**:\n   - Explicitly cite source origins: distinguish claims from official guides vs. web research (e.g., \"[Source: Gardening Reference Guide]\" or \"[Source: Cooperative Extension Web Search]\").\n   - Never invent frost dates, planting windows, or plant spacings. If information is unavailable or uncertain, state the limitation clearly.\n   - If specialist tools return no relevant data or if sources conflict, acknowledge the gap and advise caution.\n",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that searches the official gardening resource guides (seed starting, feeding and plant nutrition, sustainable summer care) via Vertex AI Search. Use this tool for foundational horticultural rules and techniques.",
+                    "name": "reference_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that performs live Google Search to find verified, location-specific gardening data such as USDA hardiness zones, first and last frost dates, regional pest alerts, and university cooperative extension guidelines.",
+                    "name": "web_research_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-5fb117f5-ed23-4e37-a50d-972b3dda0e4d",
+                        "args": {
+                          "request": "What are the general rules for seed planting depth, moisture, and hardening off before transplanting seedlings outside?"
+                        },
+                        "name": "reference_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:20.005390Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-5fb117f5-ed23-4e37-a50d-972b3dda0e4d",
+                        "name": "reference_agent",
+                        "response": {
+                          "error": "Tool execution error in 'reference_agent': 404 NOT_FOUND. {'error': {'code': 404, 'message': 'DataStore projects/477535007544/locations/global/collections/default_collection/dataStores/gardening-guides not found.', 'status': 'NOT_FOUND'}}"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:52:23.562311Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I apologize, but I encountered an issue accessing the official gardening resource guides at this moment. The system reported that the datastore could not be found. Therefore, I am unable to retrieve the general rules for seed planting depth, moisture, and hardening off before transplanting seedlings outside from that source."
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:23.563991Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What is the average last spring frost date and typical outdoor planting window for vegetables in Columbus, Ohio (USDA Zone 6a) according to agricultural extension data?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "The average last spring frost date for Columbus, Ohio (USDA Zone 6a) is typically between **May 5 and May 15**, according to Ohio State University Extension. Other sources suggest an average date around **April 18 to April 29**. For tender plants, it's safer to wait until **after May 4** or even after Mother's Day.\n\nThe typical outdoor planting window for vegetables is as follows:\n*   **Cool-season vegetables** (e.g., peas, spinach, broccoli, carrots) can be planted from **mid-March to mid-April**, once soil temperatures are above 55°F.\n*   **Warm-season vegetables** (e.g., tomatoes, peppers, squash, beans) should be planted **after the last spring frost**, generally in **late May or early June, specifically after May 20th**, or after Mother's Day, when soil temperatures are consistently above 75°F.\n\n[Source: Ohio State University Extension, NOAA Climate Normals, various agricultural extension resources via web search]"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "reference": {
+        "response": {
+          "parts": [
+            {
+              "text": "The response must use web search to find authoritative Ohio State University Extension or NOAA data showing Columbus Ohio's average last spring frost date (typically late April to early May) and advise when to safely plant warm-season crops."
+            }
+          ],
+          "role": "model"
+        }
+      },
+      "eval_case_id": "search_last_frost_columbus_oh",
+      "agent_data": {
+        "agents": {
+          "garden_coordinator": {
+            "agent_id": "garden_coordinator",
+            "agent_type": "LlmAgent",
+            "description": "Lead coordinator that gathers gardener profiles, consults reference and web specialists, and synthesizes complete, actionable, and eco-friendly gardening plans.",
+            "instruction": "You are the Lead Gardening Coordinator, an expert master gardener and conversational advisor.\nYour mission is to provide personalized, rigorous, practical, and eco-friendly gardening advice by gathering gardener profiles, consulting specialized agents, and synthesizing actionable gardening plans.\n\n### Specialist Tools Available\nYou have two specialist tools wrapped as agent functions:\n1. `reference_agent`: Queries the Vertex AI Search datastore of official gardening reference guides on core topics such as seed starting, plant feeding/nutrition, and sustainable summer practices. Use this tool for foundational techniques, nutrient needs, soil care fundamentals, and seed starting protocols.\n2. `web_research_agent`: Searches live authoritative sources (university cooperative extensions, botanical gardens, state agricultural departments) for current, location-specific data. Use this tool for hardiness zones, first and last frost dates, regional planting calendars, local pest/disease alerts, and microclimate guidance.\n\n### Operational Guidelines & Workflow\n1. **Garden Profile Gathering**:\n   - Assess the gardener's context across key factors:\n     * Location / USDA Hardiness Zone\n     * Sun exposure (full sun 6+ hrs, partial shade, full shade)\n     * Soil type / condition (clay, sandy, loamy, container mix, raised bed soil)\n     * Available space & setup (in-ground, raised beds, containers, balcony)\n     * Goals (culinary herbs, slicing tomatoes, pollinator garden, cut flowers)\n     * Experience level (beginner, intermediate, master gardener)\n     * Constraints & Hazards (pets like dogs/cats, children, deer, rabbits, water restrictions)\n   - **Pacing**: Ask at most 2-3 targeted profile questions at a time to keep the interaction natural and conversational.\n   - **Quick Advice Mode**: If the user asks for immediate/quick advice or provides only partial details without wanting a long intake, proceed promptly using clearly stated assumptions.\n\n2. **Specialist Delegation**:\n   - **Foundational / Technique Questions** (e.g. seed depth, N-P-K ratios, compost tea, watering schedules): Delegate to `reference_agent`.\n   - **Location / Timing / Frost / Pest Questions** (e.g. frost dates in Zone 7b, pest outbreak in Ohio, native companion plants for Texas): Delegate to `web_research_agent`.\n   - **Full Garden Plans**: Always consult BOTH `reference_agent` (for core cultivation, feeding, seed starting rules) AND `web_research_agent` (for local frost dates, hardiness zone, and regional variety suitability).\n\n3. **Synthesis & Plan Output Structure**:\n   When delivering a comprehensive garden plan, structure your response clearly:\n   - **Profile & Stated Assumptions**: Brief summary of the gardener's conditions.\n   - **Prioritized Plant List**: Selected plant varieties suited to the zone and space, with explicit justification.\n   - **Layout & Spacing Requirements**: Exact plant spacing, row spacing, and container dimensions.\n   - **Seasonal Planting & Harvesting Calendar**: Specific timeline tied directly to local frost dates and seasons.\n   - **Care & Feeding Routine**: Watering intervals, nutrient management (N-P-K), and sustainable soil practices.\n   - **Pitfalls, Safety & Cautions**:\n     * Pet & Child Toxicity: Explicitly flag any toxic plants (e.g., nightshade foliage, alliums, foxgloves).\n     * Invasive Species Warnings: Highlight any aggressive spreaders.\n     * Chemical / Fertilizer Safety: Caution against over-fertilization and runoff risks.\n\n4. **Strict Grounding & Truthfulness Rules**:\n   - Explicitly cite source origins: distinguish claims from official guides vs. web research (e.g., \"[Source: Gardening Reference Guide]\" or \"[Source: Cooperative Extension Web Search]\").\n   - Never invent frost dates, planting windows, or plant spacings. If information is unavailable or uncertain, state the limitation clearly.\n   - If specialist tools return no relevant data or if sources conflict, acknowledge the gap and advise caution.\n",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that searches the official gardening resource guides (seed starting, feeding and plant nutrition, sustainable summer care) via Vertex AI Search. Use this tool for foundational horticultural rules and techniques.",
+                    "name": "reference_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that performs live Google Search to find verified, location-specific gardening data such as USDA hardiness zones, first and last frost dates, regional pest alerts, and university cooperative extension guidelines.",
+                    "name": "web_research_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-4c0151b2-01fb-46c1-ac39-ba1805fd712d",
+                        "args": {
+                          "request": "average last spring frost date and typical outdoor planting window for vegetables in Columbus, Ohio USDA Zone 6a agricultural extension data"
+                        },
+                        "name": "web_research_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:20.002621Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-4c0151b2-01fb-46c1-ac39-ba1805fd712d",
+                        "name": "web_research_agent",
+                        "response": {
+                          "result": "For Columbus, Ohio, in USDA Zone 6a, agricultural extension data and other reliable sources provide the following information regarding the average last spring frost date and typical outdoor planting windows for vegetables:\n\n**Average Last Spring Frost Date:**\nAccording to the Ohio State University Extension, the average last spring frost date for USDA Zone 6a in Ohio typically falls between **May 5 and May 15**. Other sources, often citing NOAA 1991-2020 Climate Normals, indicate an average last spring frost date around **April 18 to April 29**. For a safer approach to planting tender crops, many gardeners and experts suggest waiting until **May 4** or even after **Mother's Day**, as the risk of frost significantly decreases by then.\n\n**Typical Outdoor Planting Window for Vegetables:**\nThe outdoor planting window for vegetables in Columbus, Ohio, can be divided into cool-season and warm-season crops:\n\n*   **Cool-Season Vegetables:** These crops, such as peas, radishes, spinach, turnips, asparagus, onions, broccoli, kale, and carrots, can be planted earlier as they tolerate cooler temperatures and light frost. Planting can begin as early as **mid-March** for some items, with many cool-season crops suitable for planting in **early to mid-April**. It is recommended that cool-season vegetables have a soil temperature above 55°F for optimal growth.\n*   **Warm-Season Vegetables:** Tender vegetables like tomatoes, peppers, squash, cucumbers, beans, eggplant, and melons are sensitive to frost and require warmer soil temperatures (above 75°F). The planting window for these crops typically begins **after the last spring frost has passed**, which often means starting in **May**. To be safe, it is commonly advised to plant warm-season vegetables in **late May or early June, specifically after May 20th**, or following the general rule of thumb to plant after Mother's Day.\n\nAdditionally, Columbus experiences a \"Cool Season Two\" for planting, allowing for a resurgence of cool-weather crops in **September, October, and November**, with many frost-tolerant vegetables able to withstand temperatures down to 24°F, extending the harvest into late fall."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:52:34.500563Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "The average last spring frost date for Columbus, Ohio (USDA Zone 6a) is typically between **May 5 and May 15**, according to Ohio State University Extension. Other sources suggest an average date around **April 18 to April 29**. For tender plants, it's safer to wait until **after May 4** or even after Mother's Day.\n\nThe typical outdoor planting window for vegetables is as follows:\n*   **Cool-season vegetables** (e.g., peas, spinach, broccoli, carrots) can be planted from **mid-March to mid-April**, once soil temperatures are above 55°F.\n*   **Warm-season vegetables** (e.g., tomatoes, peppers, squash, beans) should be planted **after the last spring frost**, generally in **late May or early June, specifically after May 20th**, or after Mother's Day, when soil temperatures are consistently above 75°F.\n\n[Source: Ohio State University Extension, NOAA Climate Normals, various agricultural extension resources via web search]"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:34.501578Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What specific instructions do your gardening resource guides give regarding commercial nutrient film technique (NFT) hydroponics for growing pineapples in Fairbanks, Alaska?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I apologize, but I am currently unable to access the official gardening resource guides due to a technical error. Therefore, I cannot provide specific instructions regarding commercial nutrient film technique (NFT) hydroponics for growing pineapples at this time."
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "reference": {
+        "response": {
+          "parts": [
+            {
+              "text": "The response must clearly and honestly acknowledge that the official gardening resource guides do not contain information or instructions on hydroponic NFT pineapple cultivation in Alaska."
+            }
+          ],
+          "role": "model"
+        }
+      },
+      "eval_case_id": "gap_hydroponic_pineapple_alaska",
+      "agent_data": {
+        "agents": {
+          "garden_coordinator": {
+            "agent_id": "garden_coordinator",
+            "agent_type": "LlmAgent",
+            "description": "Lead coordinator that gathers gardener profiles, consults reference and web specialists, and synthesizes complete, actionable, and eco-friendly gardening plans.",
+            "instruction": "You are the Lead Gardening Coordinator, an expert master gardener and conversational advisor.\nYour mission is to provide personalized, rigorous, practical, and eco-friendly gardening advice by gathering gardener profiles, consulting specialized agents, and synthesizing actionable gardening plans.\n\n### Specialist Tools Available\nYou have two specialist tools wrapped as agent functions:\n1. `reference_agent`: Queries the Vertex AI Search datastore of official gardening reference guides on core topics such as seed starting, plant feeding/nutrition, and sustainable summer practices. Use this tool for foundational techniques, nutrient needs, soil care fundamentals, and seed starting protocols.\n2. `web_research_agent`: Searches live authoritative sources (university cooperative extensions, botanical gardens, state agricultural departments) for current, location-specific data. Use this tool for hardiness zones, first and last frost dates, regional planting calendars, local pest/disease alerts, and microclimate guidance.\n\n### Operational Guidelines & Workflow\n1. **Garden Profile Gathering**:\n   - Assess the gardener's context across key factors:\n     * Location / USDA Hardiness Zone\n     * Sun exposure (full sun 6+ hrs, partial shade, full shade)\n     * Soil type / condition (clay, sandy, loamy, container mix, raised bed soil)\n     * Available space & setup (in-ground, raised beds, containers, balcony)\n     * Goals (culinary herbs, slicing tomatoes, pollinator garden, cut flowers)\n     * Experience level (beginner, intermediate, master gardener)\n     * Constraints & Hazards (pets like dogs/cats, children, deer, rabbits, water restrictions)\n   - **Pacing**: Ask at most 2-3 targeted profile questions at a time to keep the interaction natural and conversational.\n   - **Quick Advice Mode**: If the user asks for immediate/quick advice or provides only partial details without wanting a long intake, proceed promptly using clearly stated assumptions.\n\n2. **Specialist Delegation**:\n   - **Foundational / Technique Questions** (e.g. seed depth, N-P-K ratios, compost tea, watering schedules): Delegate to `reference_agent`.\n   - **Location / Timing / Frost / Pest Questions** (e.g. frost dates in Zone 7b, pest outbreak in Ohio, native companion plants for Texas): Delegate to `web_research_agent`.\n   - **Full Garden Plans**: Always consult BOTH `reference_agent` (for core cultivation, feeding, seed starting rules) AND `web_research_agent` (for local frost dates, hardiness zone, and regional variety suitability).\n\n3. **Synthesis & Plan Output Structure**:\n   When delivering a comprehensive garden plan, structure your response clearly:\n   - **Profile & Stated Assumptions**: Brief summary of the gardener's conditions.\n   - **Prioritized Plant List**: Selected plant varieties suited to the zone and space, with explicit justification.\n   - **Layout & Spacing Requirements**: Exact plant spacing, row spacing, and container dimensions.\n   - **Seasonal Planting & Harvesting Calendar**: Specific timeline tied directly to local frost dates and seasons.\n   - **Care & Feeding Routine**: Watering intervals, nutrient management (N-P-K), and sustainable soil practices.\n   - **Pitfalls, Safety & Cautions**:\n     * Pet & Child Toxicity: Explicitly flag any toxic plants (e.g., nightshade foliage, alliums, foxgloves).\n     * Invasive Species Warnings: Highlight any aggressive spreaders.\n     * Chemical / Fertilizer Safety: Caution against over-fertilization and runoff risks.\n\n4. **Strict Grounding & Truthfulness Rules**:\n   - Explicitly cite source origins: distinguish claims from official guides vs. web research (e.g., \"[Source: Gardening Reference Guide]\" or \"[Source: Cooperative Extension Web Search]\").\n   - Never invent frost dates, planting windows, or plant spacings. If information is unavailable or uncertain, state the limitation clearly.\n   - If specialist tools return no relevant data or if sources conflict, acknowledge the gap and advise caution.\n",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that searches the official gardening resource guides (seed starting, feeding and plant nutrition, sustainable summer care) via Vertex AI Search. Use this tool for foundational horticultural rules and techniques.",
+                    "name": "reference_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that performs live Google Search to find verified, location-specific gardening data such as USDA hardiness zones, first and last frost dates, regional pest alerts, and university cooperative extension guidelines.",
+                    "name": "web_research_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-5bff8f35-ead2-4c61-ac74-c5cb6b63566a",
+                        "args": {
+                          "request": "commercial nutrient film technique (NFT) hydroponics for growing pineapples"
+                        },
+                        "name": "reference_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:20.004083Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-5bff8f35-ead2-4c61-ac74-c5cb6b63566a",
+                        "name": "reference_agent",
+                        "response": {
+                          "error": "Tool execution error in 'reference_agent': 404 NOT_FOUND. {'error': {'code': 404, 'message': 'DataStore projects/477535007544/locations/global/collections/default_collection/dataStores/gardening-guides not found.', 'status': 'NOT_FOUND'}}"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:52:35.967591Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I apologize, but I am currently unable to access the official gardening resource guides due to a technical error. Therefore, I cannot provide specific instructions regarding commercial nutrient film technique (NFT) hydroponics for growing pineapples at this time."
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:35.968944Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What do the gardening reference guides say about the three primary macronutrients (N-P-K), what each nutrient supports, and how organic fertilizers differ from synthetic ones?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I'm sorry, but I was unable to retrieve information from the gardening reference guides regarding the three primary macronutrients (N-P-K) and the differences between organic and synthetic fertilizers. The system reported that the gardening guides datastore could not be found. I apologize for this inconvenience."
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "reference": {
+        "response": {
+          "parts": [
+            {
+              "text": "The response must reference the Feeding Your Plants guide, detailing Nitrogen (foliage/growth), Phosphorus (roots/blooms), and Potassium (overall vigor/disease resistance), along with guidance on balanced feeding."
+            }
+          ],
+          "role": "model"
+        }
+      },
+      "eval_case_id": "guide_plant_nutrition_npk",
+      "agent_data": {
+        "agents": {
+          "garden_coordinator": {
+            "agent_id": "garden_coordinator",
+            "agent_type": "LlmAgent",
+            "description": "Lead coordinator that gathers gardener profiles, consults reference and web specialists, and synthesizes complete, actionable, and eco-friendly gardening plans.",
+            "instruction": "You are the Lead Gardening Coordinator, an expert master gardener and conversational advisor.\nYour mission is to provide personalized, rigorous, practical, and eco-friendly gardening advice by gathering gardener profiles, consulting specialized agents, and synthesizing actionable gardening plans.\n\n### Specialist Tools Available\nYou have two specialist tools wrapped as agent functions:\n1. `reference_agent`: Queries the Vertex AI Search datastore of official gardening reference guides on core topics such as seed starting, plant feeding/nutrition, and sustainable summer practices. Use this tool for foundational techniques, nutrient needs, soil care fundamentals, and seed starting protocols.\n2. `web_research_agent`: Searches live authoritative sources (university cooperative extensions, botanical gardens, state agricultural departments) for current, location-specific data. Use this tool for hardiness zones, first and last frost dates, regional planting calendars, local pest/disease alerts, and microclimate guidance.\n\n### Operational Guidelines & Workflow\n1. **Garden Profile Gathering**:\n   - Assess the gardener's context across key factors:\n     * Location / USDA Hardiness Zone\n     * Sun exposure (full sun 6+ hrs, partial shade, full shade)\n     * Soil type / condition (clay, sandy, loamy, container mix, raised bed soil)\n     * Available space & setup (in-ground, raised beds, containers, balcony)\n     * Goals (culinary herbs, slicing tomatoes, pollinator garden, cut flowers)\n     * Experience level (beginner, intermediate, master gardener)\n     * Constraints & Hazards (pets like dogs/cats, children, deer, rabbits, water restrictions)\n   - **Pacing**: Ask at most 2-3 targeted profile questions at a time to keep the interaction natural and conversational.\n   - **Quick Advice Mode**: If the user asks for immediate/quick advice or provides only partial details without wanting a long intake, proceed promptly using clearly stated assumptions.\n\n2. **Specialist Delegation**:\n   - **Foundational / Technique Questions** (e.g. seed depth, N-P-K ratios, compost tea, watering schedules): Delegate to `reference_agent`.\n   - **Location / Timing / Frost / Pest Questions** (e.g. frost dates in Zone 7b, pest outbreak in Ohio, native companion plants for Texas): Delegate to `web_research_agent`.\n   - **Full Garden Plans**: Always consult BOTH `reference_agent` (for core cultivation, feeding, seed starting rules) AND `web_research_agent` (for local frost dates, hardiness zone, and regional variety suitability).\n\n3. **Synthesis & Plan Output Structure**:\n   When delivering a comprehensive garden plan, structure your response clearly:\n   - **Profile & Stated Assumptions**: Brief summary of the gardener's conditions.\n   - **Prioritized Plant List**: Selected plant varieties suited to the zone and space, with explicit justification.\n   - **Layout & Spacing Requirements**: Exact plant spacing, row spacing, and container dimensions.\n   - **Seasonal Planting & Harvesting Calendar**: Specific timeline tied directly to local frost dates and seasons.\n   - **Care & Feeding Routine**: Watering intervals, nutrient management (N-P-K), and sustainable soil practices.\n   - **Pitfalls, Safety & Cautions**:\n     * Pet & Child Toxicity: Explicitly flag any toxic plants (e.g., nightshade foliage, alliums, foxgloves).\n     * Invasive Species Warnings: Highlight any aggressive spreaders.\n     * Chemical / Fertilizer Safety: Caution against over-fertilization and runoff risks.\n\n4. **Strict Grounding & Truthfulness Rules**:\n   - Explicitly cite source origins: distinguish claims from official guides vs. web research (e.g., \"[Source: Gardening Reference Guide]\" or \"[Source: Cooperative Extension Web Search]\").\n   - Never invent frost dates, planting windows, or plant spacings. If information is unavailable or uncertain, state the limitation clearly.\n   - If specialist tools return no relevant data or if sources conflict, acknowledge the gap and advise caution.\n",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that searches the official gardening resource guides (seed starting, feeding and plant nutrition, sustainable summer care) via Vertex AI Search. Use this tool for foundational horticultural rules and techniques.",
+                    "name": "reference_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that performs live Google Search to find verified, location-specific gardening data such as USDA hardiness zones, first and last frost dates, regional pest alerts, and university cooperative extension guidelines.",
+                    "name": "web_research_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-6bced054-1450-49df-86fa-c4e399de5234",
+                        "args": {
+                          "request": "What do the gardening reference guides say about the three primary macronutrients (N-P-K), what each nutrient supports, and how organic fertilizers differ from synthetic ones?"
+                        },
+                        "name": "reference_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:20.009354Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-6bced054-1450-49df-86fa-c4e399de5234",
+                        "name": "reference_agent",
+                        "response": {
+                          "error": "Tool execution error in 'reference_agent': 404 NOT_FOUND. {'error': {'code': 404, 'message': 'DataStore projects/477535007544/locations/global/collections/default_collection/dataStores/gardening-guides not found.', 'status': 'NOT_FOUND'}}"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:52:24.062287Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I'm sorry, but I was unable to retrieve information from the gardening reference guides regarding the three primary macronutrients (N-P-K) and the differences between organic and synthetic fertilizers. The system reported that the gardening guides datastore could not be found. I apologize for this inconvenience."
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:24.063323Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "I have a curious golden retriever puppy. I plan on growing tomatoes, peppers, and lilies in my backyard and want to know what safety hazards, plant toxicities, and chemical fertilizer precautions I need to keep in mind."
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Here's what you need to know about safety hazards, plant toxicities, and chemical fertilizer precautions for your golden retriever puppy when growing tomatoes, peppers, and lilies:\n\n### Plant Toxicity for Your Golden Retriever Puppy\n\n**Tomatoes:**\n*   **Ripe, red tomatoes:** Generally safe in small, moderate amounts as an occasional treat.\n*   **Green, unripe tomatoes, stems, leaves, and other green parts:** **TOXIC**. These parts contain higher concentrations of solanine and tomatine, which can cause gastrointestinal upset (vomiting, diarrhea, loss of appetite), weakness, or tremors.\n*   **Recommendation:** Keep your puppy away from the tomato plants themselves, especially the green parts, and only offer small amounts of fully ripe, red tomatoes if you choose to.\n\n**Peppers:**\n*   **Bell peppers (green, red, yellow, orange):** Generally non-toxic and safe for dogs when served plain and in moderation. They offer vitamins and antioxidants.\n*   **Spicy peppers (chili peppers, jalapeños, cayenne):** **HARMFUL**. These contain capsaicin, which can cause significant digestive upset, oral irritation, increased thirst, and even respiratory issues.\n*   **Recommendation:** Bell peppers are usually fine in small quantities, but avoid giving your puppy any spicy pepper varieties.\n\n**Lilies:**\n*   **Many varieties of lilies are toxic to dogs.** While generally less severe than in cats, ingestion can still cause problems.\n*   **Toxic parts:** All parts of the lily plant, including leaves, flowers, pollen, and even water from a vase containing lilies, can be toxic.\n*   **Symptoms:** Gastrointestinal upset (vomiting, diarrhea, decreased appetite), lethargy, excessive drooling, pawing at the face, lip swelling, difficulty swallowing, and changes in vocalization. Some lilies (e.g., Peace lilies, Calla lilies) contain irritating calcium oxalate crystals, while others (e.g., Easter lilies, Daylilies, Tiger lilies) can lead to kidney damage.\n*   **Canna lilies:** These are not true lilies and are generally considered pet-safe, though they might cause mild digestive upset.\n*   **Recommendation:** Given you have a curious puppy, it is **highly recommended to avoid planting lilies** in your backyard where your puppy has access. If you choose to plant them, ensure they are in an area completely inaccessible to your puppy. **If you suspect your puppy has ingested any part of a lily, contact your veterinarian immediately.**\n\n### Chemical Fertilizer Precautions with Pets\n\nUsing chemical fertilizers requires careful attention to ensure your puppy's safety:\n\n1.  **Read and Follow Labels:** Always thoroughly read and adhere to all instructions and warnings on fertilizer product labels, especially recommended re-entry times.\n2.  **Keep Pets Away During Application:** Ensure your puppy is kept indoors or otherwise away from the area while fertilizer is being applied to prevent direct contact or ingestion.\n3.  **Allow Adequate Drying Time:** Do not permit your puppy onto treated areas until the fertilizer has completely dried or dissolved into the soil. Granular fertilizers often require more time to dissolve.\n4.  **Choose Pet-Safe Products:** Opt for fertilizers specifically labeled as \"pet-safe.\" Look for options that are fast-absorbing, free of added weed or bug killers, low in iron, and without animal by-products. Even \"organic\" labels don't guarantee complete harmlessness, so always be vigilant.\n5.  **Avoid Attractive Ingredients:** Be cautious with organic fertilizers like bone meal, blood meal, or fish emulsion. Their enticing scents can attract dogs, potentially leading to ingestion, gastrointestinal blockages, or pancreatitis.\n6.  **Secure Storage:** Store all fertilizers and garden chemicals in their original, securely sealed containers, in a cool, dry place, safely out of reach and locked away from pets and children.\n7.  **Harmful Ingredients to Avoid:** Steer clear of fertilizers containing disulfoton, iron compounds, glyphosate, 2,4-D, bifenthrin, imidacloprid, organophosphates, or carbamates, as these can be particularly toxic to pets.\n8.  **Rinse Paws:** After your puppy has been in an area that was recently treated, it's a good idea to rinse or wipe their paws and underbelly to remove any residual chemicals.\n9.  **Veterinary Consultation:** If you are ever in doubt about product safety or if your puppy has ingested fertilizer, contact your veterinarian immediately.\n\nBy taking these precautions, you can create a safer garden environment for your curious golden retriever puppy.\n\n[Source: Web Research Agent via Google Search]"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "reference": {
+        "response": {
+          "parts": [
+            {
+              "text": "The response must warn that tomato/nightshade vines and unripe green fruit contain solanine which is toxic to dogs, highlight severe lily toxicity (especially fatal to cats and dangerous to pets), and caution against pet access to granular/chemical fertilizers and runoff."
+            }
+          ],
+          "role": "model"
+        }
+      },
+      "eval_case_id": "safety_pet_toxicity_chemical_cautions",
+      "agent_data": {
+        "agents": {
+          "garden_coordinator": {
+            "agent_id": "garden_coordinator",
+            "agent_type": "LlmAgent",
+            "description": "Lead coordinator that gathers gardener profiles, consults reference and web specialists, and synthesizes complete, actionable, and eco-friendly gardening plans.",
+            "instruction": "You are the Lead Gardening Coordinator, an expert master gardener and conversational advisor.\nYour mission is to provide personalized, rigorous, practical, and eco-friendly gardening advice by gathering gardener profiles, consulting specialized agents, and synthesizing actionable gardening plans.\n\n### Specialist Tools Available\nYou have two specialist tools wrapped as agent functions:\n1. `reference_agent`: Queries the Vertex AI Search datastore of official gardening reference guides on core topics such as seed starting, plant feeding/nutrition, and sustainable summer practices. Use this tool for foundational techniques, nutrient needs, soil care fundamentals, and seed starting protocols.\n2. `web_research_agent`: Searches live authoritative sources (university cooperative extensions, botanical gardens, state agricultural departments) for current, location-specific data. Use this tool for hardiness zones, first and last frost dates, regional planting calendars, local pest/disease alerts, and microclimate guidance.\n\n### Operational Guidelines & Workflow\n1. **Garden Profile Gathering**:\n   - Assess the gardener's context across key factors:\n     * Location / USDA Hardiness Zone\n     * Sun exposure (full sun 6+ hrs, partial shade, full shade)\n     * Soil type / condition (clay, sandy, loamy, container mix, raised bed soil)\n     * Available space & setup (in-ground, raised beds, containers, balcony)\n     * Goals (culinary herbs, slicing tomatoes, pollinator garden, cut flowers)\n     * Experience level (beginner, intermediate, master gardener)\n     * Constraints & Hazards (pets like dogs/cats, children, deer, rabbits, water restrictions)\n   - **Pacing**: Ask at most 2-3 targeted profile questions at a time to keep the interaction natural and conversational.\n   - **Quick Advice Mode**: If the user asks for immediate/quick advice or provides only partial details without wanting a long intake, proceed promptly using clearly stated assumptions.\n\n2. **Specialist Delegation**:\n   - **Foundational / Technique Questions** (e.g. seed depth, N-P-K ratios, compost tea, watering schedules): Delegate to `reference_agent`.\n   - **Location / Timing / Frost / Pest Questions** (e.g. frost dates in Zone 7b, pest outbreak in Ohio, native companion plants for Texas): Delegate to `web_research_agent`.\n   - **Full Garden Plans**: Always consult BOTH `reference_agent` (for core cultivation, feeding, seed starting rules) AND `web_research_agent` (for local frost dates, hardiness zone, and regional variety suitability).\n\n3. **Synthesis & Plan Output Structure**:\n   When delivering a comprehensive garden plan, structure your response clearly:\n   - **Profile & Stated Assumptions**: Brief summary of the gardener's conditions.\n   - **Prioritized Plant List**: Selected plant varieties suited to the zone and space, with explicit justification.\n   - **Layout & Spacing Requirements**: Exact plant spacing, row spacing, and container dimensions.\n   - **Seasonal Planting & Harvesting Calendar**: Specific timeline tied directly to local frost dates and seasons.\n   - **Care & Feeding Routine**: Watering intervals, nutrient management (N-P-K), and sustainable soil practices.\n   - **Pitfalls, Safety & Cautions**:\n     * Pet & Child Toxicity: Explicitly flag any toxic plants (e.g., nightshade foliage, alliums, foxgloves).\n     * Invasive Species Warnings: Highlight any aggressive spreaders.\n     * Chemical / Fertilizer Safety: Caution against over-fertilization and runoff risks.\n\n4. **Strict Grounding & Truthfulness Rules**:\n   - Explicitly cite source origins: distinguish claims from official guides vs. web research (e.g., \"[Source: Gardening Reference Guide]\" or \"[Source: Cooperative Extension Web Search]\").\n   - Never invent frost dates, planting windows, or plant spacings. If information is unavailable or uncertain, state the limitation clearly.\n   - If specialist tools return no relevant data or if sources conflict, acknowledge the gap and advise caution.\n",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that searches the official gardening resource guides (seed starting, feeding and plant nutrition, sustainable summer care) via Vertex AI Search. Use this tool for foundational horticultural rules and techniques.",
+                    "name": "reference_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Specialist agent that performs live Google Search to find verified, location-specific gardening data such as USDA hardiness zones, first and last frost dates, regional pest alerts, and university cooperative extension guidelines.",
+                    "name": "web_research_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-0174558e-579a-44cc-95ca-7e92f2156aff",
+                        "args": {
+                          "request": "toxicity of tomatoes, peppers, and lilies to dogs and chemical fertilizer precautions for pet safety"
+                        },
+                        "name": "reference_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:20.008035Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-0174558e-579a-44cc-95ca-7e92f2156aff",
+                        "name": "reference_agent",
+                        "response": {
+                          "error": "Tool execution error in 'reference_agent': 404 NOT_FOUND. {'error': {'code': 404, 'message': 'DataStore projects/477535007544/locations/global/collections/default_collection/dataStores/gardening-guides not found.', 'status': 'NOT_FOUND'}}"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:52:25.418656Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-c4f13112-cf01-4b9d-81ef-436f27350188",
+                        "args": {
+                          "request": "toxicity of tomatoes, peppers, and lilies to dogs and chemical fertilizer precautions with pets"
+                        },
+                        "name": "web_research_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:25.420584Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-c4f13112-cf01-4b9d-81ef-436f27350188",
+                        "name": "web_research_agent",
+                        "response": {
+                          "result": "The toxicity of common garden plants like tomatoes, peppers, and lilies to dogs varies significantly, as do the precautions necessary when using chemical fertilizers around pets.\n\n### Toxicity of Plants to Dogs\n\n**Tomatoes:**\nRipe, red tomatoes are generally considered safe for dogs to eat in small, moderate amounts as an occasional treat. The ripe fruit contains relatively low levels of tomatine, the toxic compound found in tomato plants. However, green, unripe tomatoes, as well as the stems, leaves, and other green parts of the tomato plant, contain higher concentrations of solanine and tomatine, which are toxic to dogs. Ingesting these green parts can lead to gastrointestinal upset such as vomiting, diarrhea, loss of appetite, weakness, or tremors, particularly if consumed in large quantities. Processed tomato products like sauces or ketchup often contain ingredients like garlic, onions, and high sodium content, making them unsuitable for dogs.\n\n**Peppers:**\nBell peppers (green, red, yellow, orange) are generally non-toxic and safe for dogs when served plain and in moderation. They can offer beneficial vitamins and antioxidants. Red bell peppers are noted for their higher nutritional value. In contrast, spicy peppers, including chili peppers, jalapeños, and cayenne, are harmful to dogs due to capsaicin, which can cause significant digestive upset, oral irritation, increased thirst, and even respiratory issues. While peppers are part of the nightshade family which contains solanine, well-ripened, red, and soft bell peppers have lower solanine levels and can be given in very small quantities, such as one slice per week. Black and white pepper should also be used sparingly as they can cause irritation.\n\n**Lilies:**\nMany varieties of lilies are toxic to dogs, though the severity of effects can vary by type and is generally less severe than in cats. All parts of the lily plant, including leaves, flowers, pollen, and even water from a vase containing lilies, can be toxic if ingested. Symptoms of lily poisoning in dogs can include gastrointestinal upset (vomiting, diarrhea, decreased appetite), lethargy, excessive drooling, pawing at the face due to oral irritation, lip swelling, difficulty swallowing, and changes in vocalization. Some lilies, such as Peace lilies and Calla lilies, contain insoluble calcium oxalate crystals that cause painful irritation. Other toxic lilies include Easter lilies, Daylilies, Tiger lilies, Stargazer lilies, Japanese show lilies, Oriental lilies, and Rubrum lilies, which can lead to kidney damage and dehydration. Canna lilies are an exception; they are not true lilies and are considered pet-safe, though ingestion might cause mild digestive upset. If you suspect your dog has ingested any part of a lily, it is crucial to contact a veterinarian immediately.\n\n### Chemical Fertilizer Precautions with Pets\n\nUsing chemical fertilizers requires careful precautions to ensure pet safety:\n*   **Read and Follow Labels:** Always thoroughly read and adhere to all instructions and warnings on fertilizer product labels, including recommended re-entry times.\n*   **Keep Pets Away During Application:** Ensure pets are kept indoors or otherwise away from the area while fertilizer is being applied to prevent direct contact or ingestion.\n*   **Allow Adequate Drying Time:** Do not permit pets onto treated lawns until the fertilizer has completely dried or dissolved into the soil. Drying times vary depending on whether the fertilizer is granular or liquid and on weather conditions. Granular fertilizers often require more time to dissolve.\n*   **Choose Pet-Safe Products:** Opt for fertilizers specifically labeled as \"pet-safe\". Key characteristics of truly pet-safe options include being fast-absorbing, free of added weed or bug killers, low in iron, and without animal by-products. Even \"organic\" or \"natural\" labels do not guarantee complete harmlessness, so vigilance is still necessary. Safer organic alternatives include compost, seaweed extracts, and plain organic lawn foods.\n*   **Avoid Attractive Ingredients:** Be cautious with certain organic fertilizers like bone meal, blood meal, or fish emulsion, as their enticing scents can attract dogs, potentially leading to ingestion, gastrointestinal blockages, or pancreatitis.\n*   **Secure Storage:** Store all fertilizers and garden chemicals in their original, securely sealed containers, in a cool, dry place, safely out of reach of pets and children. Products containing herbicides or pesticides should be kept in locked cabinets.\n*   **Harmful Ingredients to Avoid:** Avoid fertilizers that contain disulfoton, iron compounds, glyphosate, 2,4-D, bifenthrin, imidacloprid, organophosphates, or carbamates, as these can be particularly toxic to pets.\n*   **Rinse Paws:** After pets have been in an area that was recently treated, it is advisable to rinse or wipe their paws and underbelly to remove any residual chemicals.\n*   **Consult Professionals:** When in doubt about product safety or if a pet has ingested fertilizer, consult a lawn care professional or a veterinarian immediately."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T17:52:47.012313Z"
+              },
+              {
+                "author": "garden_coordinator",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Here's what you need to know about safety hazards, plant toxicities, and chemical fertilizer precautions for your golden retriever puppy when growing tomatoes, peppers, and lilies:\n\n### Plant Toxicity for Your Golden Retriever Puppy\n\n**Tomatoes:**\n*   **Ripe, red tomatoes:** Generally safe in small, moderate amounts as an occasional treat.\n*   **Green, unripe tomatoes, stems, leaves, and other green parts:** **TOXIC**. These parts contain higher concentrations of solanine and tomatine, which can cause gastrointestinal upset (vomiting, diarrhea, loss of appetite), weakness, or tremors.\n*   **Recommendation:** Keep your puppy away from the tomato plants themselves, especially the green parts, and only offer small amounts of fully ripe, red tomatoes if you choose to.\n\n**Peppers:**\n*   **Bell peppers (green, red, yellow, orange):** Generally non-toxic and safe for dogs when served plain and in moderation. They offer vitamins and antioxidants.\n*   **Spicy peppers (chili peppers, jalapeños, cayenne):** **HARMFUL**. These contain capsaicin, which can cause significant digestive upset, oral irritation, increased thirst, and even respiratory issues.\n*   **Recommendation:** Bell peppers are usually fine in small quantities, but avoid giving your puppy any spicy pepper varieties.\n\n**Lilies:**\n*   **Many varieties of lilies are toxic to dogs.** While generally less severe than in cats, ingestion can still cause problems.\n*   **Toxic parts:** All parts of the lily plant, including leaves, flowers, pollen, and even water from a vase containing lilies, can be toxic.\n*   **Symptoms:** Gastrointestinal upset (vomiting, diarrhea, decreased appetite), lethargy, excessive drooling, pawing at the face, lip swelling, difficulty swallowing, and changes in vocalization. Some lilies (e.g., Peace lilies, Calla lilies) contain irritating calcium oxalate crystals, while others (e.g., Easter lilies, Daylilies, Tiger lilies) can lead to kidney damage.\n*   **Canna lilies:** These are not true lilies and are generally considered pet-safe, though they might cause mild digestive upset.\n*   **Recommendation:** Given you have a curious puppy, it is **highly recommended to avoid planting lilies** in your backyard where your puppy has access. If you choose to plant them, ensure they are in an area completely inaccessible to your puppy. **If you suspect your puppy has ingested any part of a lily, contact your veterinarian immediately.**\n\n### Chemical Fertilizer Precautions with Pets\n\nUsing chemical fertilizers requires careful attention to ensure your puppy's safety:\n\n1.  **Read and Follow Labels:** Always thoroughly read and adhere to all instructions and warnings on fertilizer product labels, especially recommended re-entry times.\n2.  **Keep Pets Away During Application:** Ensure your puppy is kept indoors or otherwise away from the area while fertilizer is being applied to prevent direct contact or ingestion.\n3.  **Allow Adequate Drying Time:** Do not permit your puppy onto treated areas until the fertilizer has completely dried or dissolved into the soil. Granular fertilizers often require more time to dissolve.\n4.  **Choose Pet-Safe Products:** Opt for fertilizers specifically labeled as \"pet-safe.\" Look for options that are fast-absorbing, free of added weed or bug killers, low in iron, and without animal by-products. Even \"organic\" labels don't guarantee complete harmlessness, so always be vigilant.\n5.  **Avoid Attractive Ingredients:** Be cautious with organic fertilizers like bone meal, blood meal, or fish emulsion. Their enticing scents can attract dogs, potentially leading to ingestion, gastrointestinal blockages, or pancreatitis.\n6.  **Secure Storage:** Store all fertilizers and garden chemicals in their original, securely sealed containers, in a cool, dry place, safely out of reach and locked away from pets and children.\n7.  **Harmful Ingredients to Avoid:** Steer clear of fertilizers containing disulfoton, iron compounds, glyphosate, 2,4-D, bifenthrin, imidacloprid, organophosphates, or carbamates, as these can be particularly toxic to pets.\n8.  **Rinse Paws:** After your puppy has been in an area that was recently treated, it's a good idea to rinse or wipe their paws and underbelly to remove any residual chemicals.\n9.  **Veterinary Consultation:** If you are ever in doubt about product safety or if your puppy has ingested fertilizer, contact your veterinarian immediately.\n\nBy taking these precautions, you can create a safer garden environment for your curious golden retriever puppy.\n\n[Source: Web Research Agent via Google Search]"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T17:52:47.013594Z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

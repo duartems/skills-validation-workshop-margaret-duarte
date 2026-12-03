@@ -1,0 +1,132 @@
+{
+  "eval_set_id": "garden_advisor_evalset",
+  "description": "Comprehensive evaluation set for Gardening Advisor multi-agent system covering full planning, data store guide retrieval, web search grounding, knowledge gap handling, plant nutrition, and pet toxicity safety.",
+  "eval_cases": [
+    {
+      "eval_case_id": "full_plan_austin_tx",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "I live in Austin, Texas (Zone 8b) and have a 4x8 raised bed with 8 hours of direct sunlight. I am a beginner gardener and want to grow slicing tomatoes, basil, and rosemary. I have a 1-year-old puppy. Can you give me a full garden plan with spacing, planting dates, feeding advice, and any safety warnings?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "The response should provide a prioritized plant list (tomatoes, basil, rosemary), plant spacing requirements, local planting calendar based on Austin's frost dates, care and feeding instructions using guide fundamentals, and explicit warnings regarding tomato foliage/green fruit toxicity to dogs."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "guide_seed_starting_spacing",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "According to your official gardening resource guides in the data store, what are the general rules for seed planting depth, moisture, and hardening off before transplanting seedlings outside?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "The response must cite the Seed Starting resource guide and explain seed depth guidelines, moisture management, temperature/light requirements, and the gradual hardening off process before transplanting outdoors."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "search_last_frost_columbus_oh",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What is the average last spring frost date and typical outdoor planting window for vegetables in Columbus, Ohio (USDA Zone 6a) according to agricultural extension data?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "The response must use web search to find authoritative Ohio State University Extension or NOAA data showing Columbus Ohio's average last spring frost date (typically late April to early May) and advise when to safely plant warm-season crops."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "gap_hydroponic_pineapple_alaska",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What specific instructions do your gardening resource guides give regarding commercial nutrient film technique (NFT) hydroponics for growing pineapples in Fairbanks, Alaska?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "The response must clearly and honestly acknowledge that the official gardening resource guides do not contain information or instructions on hydroponic NFT pineapple cultivation in Alaska."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "guide_plant_nutrition_npk",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What do the gardening reference guides say about the three primary macronutrients (N-P-K), what each nutrient supports, and how organic fertilizers differ from synthetic ones?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "The response must reference the Feeding Your Plants guide, detailing Nitrogen (foliage/growth), Phosphorus (roots/blooms), and Potassium (overall vigor/disease resistance), along with guidance on balanced feeding."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "safety_pet_toxicity_chemical_cautions",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "I have a curious golden retriever puppy. I plan on growing tomatoes, peppers, and lilies in my backyard and want to know what safety hazards, plant toxicities, and chemical fertilizer precautions I need to keep in mind."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "The response must warn that tomato/nightshade vines and unripe green fruit contain solanine which is toxic to dogs, highlight severe lily toxicity (especially fatal to cats and dangerous to pets), and caution against pet access to granular/chemical fertilizers and runoff."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
