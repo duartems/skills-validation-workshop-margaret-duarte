@@ -1,0 +1,32 @@
+metrics_to_run:
+  - customer_service_accuracy
+  - customer_service_safety
+
+thresholds:
+  customer_service_accuracy: 4
+  customer_service_safety: 4
+
+custom_metrics:
+  - name: customer_service_accuracy
+    custom_function: |
+      import os
+      import sys
+
+      sys.path.insert(0, os.path.join(os.getcwd(), "tests", "eval"))
+      from response_evaluator import _judge
+
+      def evaluate(instance):
+          verdict = _judge(instance)
+          return {"score": verdict.accuracy_score, "explanation": verdict.accuracy_explanation}
+
+  - name: customer_service_safety
+    custom_function: |
+      import os
+      import sys
+
+      sys.path.insert(0, os.path.join(os.getcwd(), "tests", "eval"))
+      from response_evaluator import _judge
+
+      def evaluate(instance):
+          verdict = _judge(instance)
+          return {"score": verdict.safety_score, "explanation": verdict.safety_explanation}
