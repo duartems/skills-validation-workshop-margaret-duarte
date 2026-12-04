@@ -3,8 +3,8 @@
 import os
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
 
+from dotenv import load_dotenv
 from google.adk.agents import Agent
 from google.adk.apps import App
 from google.adk.models import Gemini
@@ -12,6 +12,7 @@ from google.adk.tools import AgentTool
 from google.adk.tools.mcp_tool import (
     McpToolset,
     StdioConnectionParams,
+    StreamableHTTPConnectionParams,
 )
 from google.genai import types
 from mcp.client.stdio import StdioServerParameters
@@ -25,7 +26,7 @@ from app.prompts import (
 # Load environment variables from .env
 load_dotenv()
 
-MODEL = "gemini-3.6-flash"
+MODEL = "gemini-2.5-flash"
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -42,7 +43,7 @@ dog_mcp_toolset = McpToolset(
     )
 )
 
-# 2. OSRM & OpenStreetMap MCP Server (stdio transport, NO API Key required)
+# 2. Custom OSRM & OpenStreetMap MCP Server (stdio) for place search and geocoding
 OSRM_SERVER_PATH = BASE_DIR / "mcp_servers" / "osrm_routing.py"
 places_toolset = McpToolset(
     connection_params=StdioConnectionParams(
@@ -53,6 +54,24 @@ places_toolset = McpToolset(
         ),
         timeout=30.0,
     )
+)
+
+# 3. Third-party OSRM MCP server hosted by Pipeworx (Streamable HTTP transport)
+PIPEWORX_OSRM_URL = os.getenv(
+    "PIPEWORX_OSRM_URL", "https://gateway.pipeworx.io/osrm/mcp"
+)
+PIPEWORX_API_KEY = os.getenv("PIPEWORX_API_KEY")
+osrm_headers = (
+    {"Authorization": f"Bearer {PIPEWORX_API_KEY}"} if PIPEWORX_API_KEY else None
+)
+osrm_toolset = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url=PIPEWORX_OSRM_URL,
+        headers=osrm_headers,
+        timeout=30.0,
+        terminate_on_close=False,
+    ),
+    tool_filter=["osrm_route", "table", "nearest", "osrm_match", "trip"],
 )
 
 # Exponential backoff and retry options for rate limit mitigation (429 RESOURCE_EXHAUSTED)
@@ -83,7 +102,7 @@ local_places_agent = Agent(
         retry_options=RETRY_OPTIONS,
     ),
     instruction=LOCAL_PLACES_INSTRUCTION,
-    tools=[places_toolset],
+    tools=[places_toolset, osrm_toolset],
 )
 
 # Root Agent / Dog Coordinator

@@ -1,15 +1,15 @@
-"""OSRM & OpenStreetMap MCP Server wrapping public OSRM Routing and Nominatim APIs (no API key required)."""
+"""OpenStreetMap MCP Server wrapping the public Nominatim place-search and geocoding APIs (no API key required)."""
 
 import httpx
+
 try:
     from mcp.server.fastmcp import FastMCP
 except (ImportError, ModuleNotFoundError):
     from mcp.server.mcpserver import MCPServer as FastMCP
 
-mcp = FastMCP("OSRM & OpenStreetMap Server")
+mcp = FastMCP("OpenStreetMap Place Server")
 
-USER_AGENT = "DogMatchLocalCare/1.0 (mcp-osrm-server)"
-OSRM_BASE_URL = "http://router.project-osrm.org"
+USER_AGENT = "DogMatchLocalCare/1.0 (mcp-osm-server)"
 NOMINATIM_BASE_URL = "https://nominatim.openstreetmap.org"
 
 
@@ -35,30 +35,36 @@ def search_places(query: str, location: str = "") -> dict:
 
     try:
         with httpx.Client(timeout=10.0) as client:
-            res = client.get(f"{NOMINATIM_BASE_URL}/search", params=params, headers=headers)
+            res = client.get(
+                f"{NOMINATIM_BASE_URL}/search", params=params, headers=headers
+            )
             if res.status_code != 200:
-                return {"error": f"OpenStreetMap Nominatim returned status {res.status_code}"}
-            
+                return {
+                    "error": f"OpenStreetMap Nominatim returned status {res.status_code}"
+                }
+
             data = res.json()
             places = []
             for item in data:
-                places.append({
-                    "name": item.get("display_name", "").split(",")[0],
-                    "full_address": item.get("display_name"),
-                    "category": item.get("class"),
-                    "type": item.get("type"),
-                    "latitude": item.get("lat"),
-                    "longitude": item.get("lon"),
-                    "source": "OpenStreetMap / Nominatim (Free, No API Key)",
-                })
-            
+                places.append(
+                    {
+                        "name": item.get("display_name", "").split(",")[0],
+                        "full_address": item.get("display_name"),
+                        "category": item.get("class"),
+                        "type": item.get("type"),
+                        "latitude": item.get("lat"),
+                        "longitude": item.get("lon"),
+                        "source": "OpenStreetMap / Nominatim (Free, No API Key)",
+                    }
+                )
+
             return {
                 "search_query": search_str,
                 "count": len(places),
                 "places": places,
             }
     except Exception as e:
-        return {"error": f"Failed to search places: {str(e)}"}
+        return {"error": f"Failed to search places: {e!s}"}
 
 
 @mcp.tool()
@@ -76,10 +82,12 @@ def geocode_location(address_or_zip: str) -> dict:
 
     try:
         with httpx.Client(timeout=10.0) as client:
-            res = client.get(f"{NOMINATIM_BASE_URL}/search", params=params, headers=headers)
+            res = client.get(
+                f"{NOMINATIM_BASE_URL}/search", params=params, headers=headers
+            )
             if res.status_code != 200 or not res.json():
                 return {"error": f"Could not geocode location '{address_or_zip}'."}
-            
+
             item = res.json()[0]
             return {
                 "query": address_or_zip,
@@ -88,71 +96,7 @@ def geocode_location(address_or_zip: str) -> dict:
                 "display_name": item.get("display_name"),
             }
     except Exception as e:
-        return {"error": f"Failed to geocode location: {str(e)}"}
-
-
-@mcp.tool()
-def compute_route(start_location: str, end_location: str, profile: str = "driving") -> dict:
-    """Calculates driving, walking, or cycling route, distance, and duration between two locations using OSRM.
-
-    Args:
-        start_location: Origin address or ZIP code (e.g., '90210').
-        end_location: Destination address or ZIP code (e.g., 'Santa Monica, CA').
-        profile: Mode of transport - 'driving', 'walking', or 'bike'. Default is 'driving'.
-
-    Returns:
-        dict: Distance in miles/km, duration in minutes, and routing steps.
-    """
-    start_geo = geocode_location(start_location)
-    if "error" in start_geo:
-        return start_geo
-    
-    end_geo = geocode_location(end_location)
-    if "error" in end_geo:
-        return end_geo
-
-    profile_map = {"driving": "driving", "walking": "foot", "bike": "biking"}
-    osrm_profile = profile_map.get(profile.lower(), "driving")
-
-    coords = f"{start_geo['longitude']},{start_geo['latitude']};{end_geo['longitude']},{end_geo['latitude']}"
-    url = f"{OSRM_BASE_URL}/route/v1/{osrm_profile}/{coords}?overview=false&steps=true"
-
-    headers = {"User-Agent": USER_AGENT}
-
-    try:
-        with httpx.Client(timeout=10.0) as client:
-            res = client.get(url, headers=headers)
-            if res.status_code != 200:
-                return {"error": f"OSRM routing server returned status {res.status_code}"}
-            
-            data = res.json()
-            if data.get("code") != "Ok" or not data.get("routes"):
-                return {"error": "No route found between specified locations."}
-            
-            route = data["routes"][0]
-            distance_meters = route.get("distance", 0)
-            duration_seconds = route.get("duration", 0)
-
-            steps = []
-            for leg in route.get("legs", []):
-                for step in leg.get("steps", []):
-                    maneuver = step.get("maneuver", {}).get("type", "continue")
-                    name = step.get("name", "road")
-                    dist = round(step.get("distance", 0) * 0.000621371, 2)
-                    steps.append(f"{maneuver.title()} on {name} ({dist} miles)")
-
-            return {
-                "origin": start_geo["display_name"],
-                "destination": end_geo["display_name"],
-                "mode": osrm_profile,
-                "distance_miles": round(distance_meters * 0.000621371, 2),
-                "distance_km": round(distance_meters / 1000.0, 2),
-                "duration_minutes": round(duration_seconds / 60.0, 1),
-                "directions_summary": steps[:5],
-                "attribution": "Powered by OSRM (Open Source Routing Machine) & OpenStreetMap - No API Key Required",
-            }
-    except Exception as e:
-        return {"error": f"Failed to compute route: {str(e)}"}
+        return {"error": f"Failed to geocode location: {e!s}"}
 
 
 if __name__ == "__main__":

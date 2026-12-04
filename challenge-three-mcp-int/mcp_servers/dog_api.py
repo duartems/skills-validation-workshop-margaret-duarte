@@ -7,8 +7,10 @@ Uses FastMCP with stdio transport.
 
 import json
 import time
-from typing import Any, Optional
+from typing import Any
+
 import httpx
+
 try:
     from mcp.server.fastmcp import FastMCP
 except (ImportError, ModuleNotFoundError):
@@ -29,7 +31,9 @@ _CACHE: dict[str, Any] = {
 }
 
 
-def _flatten_breed(breed_record: dict[str, Any], group_id_map: dict[str, str]) -> dict[str, Any]:
+def _flatten_breed(
+    breed_record: dict[str, Any], group_id_map: dict[str, str]
+) -> dict[str, Any]:
     """Flatten JSON:API breed record into a simplified dictionary structure."""
     breed_id = breed_record.get("id", "")
     attrs = breed_record.get("attributes", {})
@@ -44,14 +48,16 @@ def _flatten_breed(breed_record: dict[str, Any], group_id_map: dict[str, str]) -
     raw_images = attrs.get("images", [])
     images = []
     for img in raw_images:
-        images.append({
-            "id": img.get("id"),
-            "url": img.get("url"),
-            "thumb": img.get("thumb"),
-            "medium": img.get("medium"),
-            "large": img.get("large"),
-            "attribution": img.get("attribution", {}),
-        })
+        images.append(
+            {
+                "id": img.get("id"),
+                "url": img.get("url"),
+                "thumb": img.get("thumb"),
+                "medium": img.get("medium"),
+                "large": img.get("large"),
+                "attribution": img.get("attribution", {}),
+            }
+        )
 
     traits = attrs.get("traits", {})
 
@@ -103,7 +109,7 @@ def _ensure_cache_updated() -> None:
         groups_res = client.get(f"{DOG_API_BASE}/groups")
         groups_res.raise_for_status()
         groups_json = groups_res.json().get("data", [])
-        
+
         flat_groups = []
         group_id_map = {}
         for g in groups_json:
@@ -146,8 +152,10 @@ def search_breeds(query: str) -> str:
         name_match = q in b["name"].lower()
         desc_match = q in b["description"].lower()
         other_match = any(q in alias.lower() for alias in b.get("other_names", []))
-        origin_match = any(q in str(val).lower() for val in b.get("origin", {}).values())
-        
+        origin_match = any(
+            q in str(val).lower() for val in b.get("origin", {}).values()
+        )
+
         temperament = b.get("traits", {}).get("temperament", [])
         temp_match = False
         if isinstance(temperament, list):
@@ -163,17 +171,17 @@ def search_breeds(query: str) -> str:
 
 @mcp.tool()
 def find_breeds(
-    min_apartment_friendly: Optional[int] = None,
-    max_barking: Optional[int] = None,
-    max_shedding: Optional[int] = None,
-    min_good_with_children: Optional[int] = None,
-    min_good_with_dogs: Optional[int] = None,
-    min_energy: Optional[int] = None,
-    max_energy: Optional[int] = None,
-    min_trainability: Optional[int] = None,
-    max_grooming: Optional[int] = None,
-    hypoallergenic: Optional[bool] = None,
-    group_name: Optional[str] = None,
+    min_apartment_friendly: int | None = None,
+    max_barking: int | None = None,
+    max_shedding: int | None = None,
+    min_good_with_children: int | None = None,
+    min_good_with_dogs: int | None = None,
+    min_energy: int | None = None,
+    max_energy: int | None = None,
+    min_trainability: int | None = None,
+    max_grooming: int | None = None,
+    hypoallergenic: bool | None = None,
+    group_name: str | None = None,
 ) -> str:
     """Filter breeds based on trait rating thresholds (1-5 scale, 5 = highest/most), hypoallergenic status, or group.
 
@@ -202,21 +210,33 @@ def find_breeds(
     for b in _CACHE["breeds"]:
         traits = b.get("traits", {})
 
-        if min_apartment_friendly is not None and traits.get("apartment_friendly", 0) < min_apartment_friendly:
+        if (
+            min_apartment_friendly is not None
+            and traits.get("apartment_friendly", 0) < min_apartment_friendly
+        ):
             continue
         if max_barking is not None and traits.get("barking", 5) > max_barking:
             continue
         if max_shedding is not None and traits.get("shedding", 5) > max_shedding:
             continue
-        if min_good_with_children is not None and traits.get("good_with_children", 0) < min_good_with_children:
+        if (
+            min_good_with_children is not None
+            and traits.get("good_with_children", 0) < min_good_with_children
+        ):
             continue
-        if min_good_with_dogs is not None and traits.get("good_with_dogs", 0) < min_good_with_dogs:
+        if (
+            min_good_with_dogs is not None
+            and traits.get("good_with_dogs", 0) < min_good_with_dogs
+        ):
             continue
         if min_energy is not None and traits.get("energy", 0) < min_energy:
             continue
         if max_energy is not None and traits.get("energy", 5) > max_energy:
             continue
-        if min_trainability is not None and traits.get("trainability", 0) < min_trainability:
+        if (
+            min_trainability is not None
+            and traits.get("trainability", 0) < min_trainability
+        ):
             continue
         if max_grooming is not None and traits.get("grooming", 5) > max_grooming:
             continue
@@ -284,7 +304,10 @@ def compare_breeds(breed_identifiers: list[str]) -> str:
             found_breeds.append(b_dict)
 
     if not found_breeds:
-        return json.dumps({"error": "None of the specified breeds were found.", "missing": missing}, indent=2)
+        return json.dumps(
+            {"error": "None of the specified breeds were found.", "missing": missing},
+            indent=2,
+        )
 
     comparison: dict[str, Any] = {
         "breeds_compared": [b["name"] for b in found_breeds],
@@ -293,18 +316,20 @@ def compare_breeds(breed_identifiers: list[str]) -> str:
     }
 
     for b in found_breeds:
-        comparison["comparison_table"].append({
-            "id": b["id"],
-            "name": b["name"],
-            "group": b["group"],
-            "hypoallergenic": b["hypoallergenic"],
-            "life_expectancy": f"{b['life'].get('min', '?')}-{b['life'].get('max', '?')} years",
-            "weight_male_kg": f"{b['weight_male'].get('min', '?')}-{b['weight_male'].get('max', '?')} kg",
-            "height_male_cm": f"{b['height_male'].get('min', '?')}-{b['height_male'].get('max', '?')} cm",
-            "coat_type": b["coat"].get("type", "Unknown"),
-            "traits": b["traits"],
-            "primary_image": b["images"][0] if b.get("images") else None,
-        })
+        comparison["comparison_table"].append(
+            {
+                "id": b["id"],
+                "name": b["name"],
+                "group": b["group"],
+                "hypoallergenic": b["hypoallergenic"],
+                "life_expectancy": f"{b['life'].get('min', '?')}-{b['life'].get('max', '?')} years",
+                "weight_male_kg": f"{b['weight_male'].get('min', '?')}-{b['weight_male'].get('max', '?')} kg",
+                "height_male_cm": f"{b['height_male'].get('min', '?')}-{b['height_male'].get('max', '?')} cm",
+                "coat_type": b["coat"].get("type", "Unknown"),
+                "traits": b["traits"],
+                "primary_image": b["images"][0] if b.get("images") else None,
+            }
+        )
 
     return json.dumps(comparison, indent=2)
 
