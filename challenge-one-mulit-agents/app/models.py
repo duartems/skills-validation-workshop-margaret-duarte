@@ -1,7 +1,7 @@
 """Data models for Meal Planning Multi-Agent System in recipe-agent."""
 
 from typing import List, Dict, Optional, Any
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 
 class MealPlanRequest(BaseModel):
@@ -50,12 +50,12 @@ class RefinedMealRequest(BaseModel):
 
 class RecipeItem(BaseModel):
     """Individual recipe item."""
-    meal_slot: str = Field(..., description="e.g. 'Day 1 Dinner', 'Quick Weeknight Lunch'")
-    title: str = Field(..., description="Name of the dish")
-    description: str = Field(..., description="Flavor and texture description")
-    prep_time_minutes: int = Field(..., description="Prep time in minutes")
-    cook_time_minutes: int = Field(..., description="Cook time in minutes")
-    servings: int = Field(..., description="Number of servings")
+    meal_slot: str = Field(default="Meal", description="e.g. 'Day 1 Dinner', 'Quick Weeknight Lunch'")
+    title: str = Field(default="Curated Dish", description="Name of the dish")
+    description: str = Field(default="", description="Flavor and texture description")
+    prep_time_minutes: int = Field(default=15, description="Prep time in minutes")
+    cook_time_minutes: int = Field(default=20, description="Cook time in minutes")
+    servings: int = Field(default=2, description="Number of servings")
     ingredients: List[str] = Field(default_factory=list, description="List of measured ingredients")
     instructions: List[str] = Field(default_factory=list, description="Step-by-step cooking instructions")
     nutrition_highlights: Dict[str, str] = Field(
@@ -73,11 +73,11 @@ class RecipePlan(BaseModel):
 
 class SubstitutionItem(BaseModel):
     """Ingredient substitution recommendation."""
-    original_ingredient: str = Field(..., description="Ingredient being replaced")
-    substitute: str = Field(..., description="Recommended alternative ingredient")
-    ratio: str = Field(..., description="Substitution conversion ratio (e.g. 1:1, use half amount)")
-    dietary_benefit: str = Field(..., description="Why this substitution is recommended (e.g. dairy-free, pantry swap)")
-    culinary_note: str = Field(..., description="Impact on flavor, texture, or cooking temperature")
+    original_ingredient: str = Field(default="Ingredient", description="Ingredient being replaced")
+    substitute: str = Field(default="Alternative", description="Recommended alternative ingredient")
+    ratio: str = Field(default="1:1", description="Substitution conversion ratio (e.g. 1:1, use half amount)")
+    dietary_benefit: str = Field(default="", description="Why this substitution is recommended (e.g. dairy-free, pantry swap)")
+    culinary_note: str = Field(default="", description="Impact on flavor, texture, or cooking temperature")
 
 
 class KitchenAssistantReport(BaseModel):
@@ -90,8 +90,8 @@ class KitchenAssistantReport(BaseModel):
 
 class CompleteMealPlan(BaseModel):
     """Head Chef's finalized synthesized meal plan."""
-    plan_title: str = Field(..., description="Title of the customized meal plan")
-    chef_overview: str = Field(..., description="Head Chef's introduction and menu narrative")
+    plan_title: str = Field(default="Customized Meal Plan", description="Title of the customized meal plan")
+    chef_overview: str = Field(default="Curated chef meal plan tailored to your preferences.", description="Head Chef's introduction and menu narrative")
     recipes: List[RecipeItem] = Field(default_factory=list, description="Detailed recipe roster")
     substitutions_matrix: List[SubstitutionItem] = Field(default_factory=list, description="Practical substitutions table")
     consolidated_grocery_list: Dict[str, List[str]] = Field(
@@ -105,6 +105,17 @@ class CompleteMealPlan(BaseModel):
 
 class HumanFeedback(BaseModel):
     """Human-in-the-loop adequacy evaluation."""
-    is_adequate: bool = Field(..., description="Whether the user finds the plan adequate")
-    user_feedback: str = Field(default="", description="Feedback or adjustment notes from the user")
-    refinement_actions_taken: List[str] = Field(default_factory=list, description="Actions taken to satisfy user feedback")
+    is_adequate: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("is_adequate", "is_adequete"),
+        description="Whether the user finds the plan adequate",
+    )
+    user_feedback: str = Field(
+        default="",
+        validation_alias=AliasChoices("user_feedback", "feedback"),
+        description="Feedback or adjustment notes from the user",
+    )
+    refinement_actions_taken: List[str] = Field(
+        default_factory=list,
+        description="Actions taken to satisfy user feedback",
+    )

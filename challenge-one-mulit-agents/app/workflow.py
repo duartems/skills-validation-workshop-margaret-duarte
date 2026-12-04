@@ -1,20 +1,19 @@
-"""Meal Planning Workflow for recipe-agent.
+"""Simplified 3-Stage Meal Planning Workflow for recipe-agent.
 
-Orchestrates 7 stages backed by Gemini LLM agents and ADK session state:
-1. Research of user request (`research_agent`)
-2. Validation of request (`validation_agent`)
-3. Refinement of request (`refinement_agent`)
-4. Recipe Sub-Agent execution with Google Search & nutrition tools (`recipe_sub_agent`)
-5. Kitchen Assistant Sub-Agent execution for substitutions & kitchen hacks (`kitchen_assistant`)
-6. Head Chef synthesis into a finalized meal plan with grocery list (`head_chef`)
-7. Human-in-the-loop adequacy check (`human_adequacy_check`)
-
-All intermediate data is exchanged strictly via ADK session state (`ctx.state`),
-and only the finalized meal plan and HITL prompt/status are emitted to the user.
+Pipeline Architecture:
+1. Stage 1: Multi-Agent Meal Plan Generation (`generate_meal_plan`)
+   - Analyzes user request and coordinates recipe development, substitutions, and grocery consolidation.
+   - Emits the complete, diner-ready meal plan and supermarket-aisle grocery list.
+2. Stage 2: Human-in-the-Loop Adequacy Review (`human_adequacy_check`)
+   - Uses native ADK `RequestInput` to pause execution and prompt the human diner for feedback.
+   - Captures confirmation (`is_adequate=True`) or adjustment requests (`is_adequate=False`).
+3. Stage 3: Recipe Regeneration & Finalization (`refine_or_finalize_plan`)
+   - If `is_adequate=True`, finalizes and locks the meal plan.
+   - If `is_adequate=False`, triggers the chef team to regenerate recipes per user feedback.
 """
 
-import asyncio
 import json
+import re
 from typing import Any, AsyncGenerator, Dict, List, Type, Union
 
 from google.adk.agents import Agent
@@ -31,19 +30,13 @@ from app.models import (
     HumanFeedback,
     KitchenAssistantReport,
     RecipePlan,
-    RefinedMealRequest,
-    ResearchInsights,
-    ValidationResult,
 )
 from app.sub_agents import (
-    create_head_chef,
     create_kitchen_assistant,
     create_recipe_agent,
-    create_refinement_agent,
-    create_research_agent,
-    create_validation_agent,
+    create_root_recipe_agent,
 )
-from app.tools import estimate_recipe_nutrition
+from app.tools import estimate_recipe_nutrition, lookup_substitutes
 
 
 def extract_text_from_input(node_input: Any) -> str:
@@ -59,107 +52,207 @@ def extract_text_from_input(node_input: Any) -> str:
     return str(node_input) if node_input is not None else ""
 
 
+def _extract_int(val: Any, default: int = 15) -> int:
+    """Extract an integer from a string or number."""
+    if isinstance(val, (int, float)):
+        return int(val)
+    if isinstance(val, str):
+        match = re.search(r"\d+", val)
+        if match:
+            return int(match.group(0))
+    return default
+
+
+def _extract_list_of_strings(val: Any) -> List[str]:
+    """Convert string or list into list of strings."""
+    if isinstance(val, list):
+        return [str(x).strip() for x in val if x]
+    if isinstance(val, str):
+        lines = [line.strip().lstrip("-*0123456789. ") for line in val.split("\n") if line.strip()]
+        return [l for l in lines if l]
+    return []
+
+
+def _normalize_meal_plan_dict(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize synoymous keys and data types into CompleteMealPlan schema."""
+    norm: Dict[str, Any] = {}
+
+    # Title
+    norm["plan_title"] = (
+        data.get("plan_title")
+        or data.get("title")
+        or data.get("menu_title")
+        or data.get("name")
+        or data.get("meal_plan_title")
+        or "Customized Meal Plan"
+    )
+
+    # Overview
+    norm["chef_overview"] = (
+        data.get("chef_overview")
+        or data.get("overview")
+        or data.get("summary")
+        or data.get("description")
+        or data.get("intro")
+        or data.get("introduction")
+        or "Curated chef meal plan tailored to your preferences."
+    )
+
+    # Recipes
+    raw_recipes = (
+        data.get("recipes")
+        or data.get("menu")
+        or data.get("dishes")
+        or data.get("meal_plan")
+        or data.get("meals")
+        or data.get("items")
+        or []
+    )
+    if isinstance(raw_recipes, dict):
+        raw_recipes = list(raw_recipes.values())
+
+    recipes_list: List[Dict[str, Any]] = []
+    if isinstance(raw_recipes, list):
+        for idx, rec in enumerate(raw_recipes, 1):
+            if isinstance(rec, dict):
+                r_dict: Dict[str, Any] = {
+                    "meal_slot": rec.get("meal_slot") or rec.get("slot") or rec.get("meal") or rec.get("day") or f"Meal {idx}",
+                    "title": rec.get("title") or rec.get("name") or rec.get("dish_name") or rec.get("recipe_name") or f"Dish {idx}",
+                    "description": rec.get("description") or rec.get("summary") or rec.get("overview") or "",
+                    "prep_time_minutes": _extract_int(rec.get("prep_time_minutes") or rec.get("prep_time"), default=15),
+                    "cook_time_minutes": _extract_int(rec.get("cook_time_minutes") or rec.get("cook_time"), default=20),
+                    "servings": _extract_int(rec.get("servings") or rec.get("portions"), default=2),
+                    "ingredients": _extract_list_of_strings(rec.get("ingredients") or rec.get("ingredient_list")),
+                    "instructions": _extract_list_of_strings(rec.get("instructions") or rec.get("steps") or rec.get("directions")),
+                    "nutrition_highlights": rec.get("nutrition_highlights") if isinstance(rec.get("nutrition_highlights"), dict) else {},
+                }
+                recipes_list.append(r_dict)
+    norm["recipes"] = recipes_list
+
+    # Substitutions
+    raw_subs = (
+        data.get("substitutions_matrix")
+        or data.get("substitutions")
+        or data.get("swaps")
+        or data.get("substitution_items")
+        or []
+    )
+    subs_list: List[Dict[str, Any]] = []
+    if isinstance(raw_subs, list):
+        for item in raw_subs:
+            if isinstance(item, dict):
+                s_dict: Dict[str, Any] = {
+                    "original_ingredient": item.get("original_ingredient") or item.get("original") or item.get("ingredient") or "Ingredient",
+                    "substitute": item.get("substitute") or item.get("alternative") or item.get("replacement") or "Alternative",
+                    "ratio": str(item.get("ratio") or item.get("amount") or item.get("conversion") or "1:1"),
+                    "dietary_benefit": str(item.get("dietary_benefit") or item.get("benefit") or item.get("reason") or ""),
+                    "culinary_note": str(item.get("culinary_note") or item.get("note") or item.get("notes") or ""),
+                }
+                subs_list.append(s_dict)
+    norm["substitutions_matrix"] = subs_list
+
+    # Grocery List
+    raw_groceries = (
+        data.get("consolidated_grocery_list")
+        or data.get("grocery_list")
+        or data.get("groceries")
+        or data.get("shopping_list")
+        or {}
+    )
+    if isinstance(raw_groceries, dict):
+        norm["consolidated_grocery_list"] = {
+            str(k): _extract_list_of_strings(v) for k, v in raw_groceries.items()
+        }
+    elif isinstance(raw_groceries, list):
+        norm["consolidated_grocery_list"] = {"Pantry & Produce": _extract_list_of_strings(raw_groceries)}
+    else:
+        norm["consolidated_grocery_list"] = {}
+
+    # Timelines and hacks
+    norm["culinary_timeline"] = _extract_list_of_strings(
+        data.get("culinary_timeline") or data.get("timeline") or data.get("schedule")
+    )
+    norm["kitchen_hacks"] = _extract_list_of_strings(
+        data.get("kitchen_hacks") or data.get("tips") or data.get("kitchen_tips") or data.get("hacks")
+    )
+    norm["closing_notes"] = str(
+        data.get("closing_notes") or data.get("closing") or data.get("notes") or ""
+    )
+
+    return norm
+
+
 def _coerce_model_dict(raw_value: Any, model_cls: Type[BaseModel]) -> Dict[str, Any]:
     """Normalize an agent output (dict, BaseModel, or JSON string) into a validated dict."""
     if isinstance(raw_value, BaseModel):
         return raw_value.model_dump()
+
+    parsed_data: Optional[Dict[str, Any]] = None
+
     if isinstance(raw_value, dict):
-        return model_cls(**raw_value).model_dump()
-    if isinstance(raw_value, str):
+        parsed_data = raw_value
+    elif isinstance(raw_value, str):
         cleaned = raw_value.strip()
-        if cleaned.startswith("```"):
-            lines = cleaned.splitlines()
-            if lines[0].startswith("```"):
-                lines = lines[1:]
-            if lines and lines[-1].strip() == "```":
-                lines = lines[:-1]
-            cleaned = "\n".join(lines).strip()
-        return model_cls.model_validate_json(cleaned).model_dump()
+
+        # 1. Try markdown code block extraction (```json ... ```)
+        json_matches = re.findall(r"```(?:json)?\s*([\s\S]*?)\s*```", cleaned)
+        for candidate in json_matches:
+            try:
+                loaded = json.loads(candidate.strip())
+                if isinstance(loaded, dict):
+                    parsed_data = loaded
+                    break
+            except Exception:
+                pass
+
+        # 2. Try raw string as JSON
+        if parsed_data is None:
+            try:
+                loaded = json.loads(cleaned)
+                if isinstance(loaded, dict):
+                    parsed_data = loaded
+            except Exception:
+                pass
+
+        # 3. Try finding outermost JSON object `{ ... }`
+        if parsed_data is None:
+            start_idx = cleaned.find("{")
+            end_idx = cleaned.rfind("}")
+            if start_idx != -1 and end_idx != -1 and end_idx > start_idx:
+                sub = cleaned[start_idx : end_idx + 1]
+                try:
+                    loaded = json.loads(sub)
+                    if isinstance(loaded, dict):
+                        parsed_data = loaded
+                except Exception:
+                    pass
+
+        # 4. Fallback if no valid JSON dictionary was extractable
+        if parsed_data is None:
+            if model_cls == CompleteMealPlan:
+                parsed_data = {
+                    "plan_title": "Curated Meal Plan",
+                    "chef_overview": cleaned,
+                    "recipes": [],
+                }
+            else:
+                parsed_data = {}
+
+    if parsed_data is not None:
+        if model_cls == CompleteMealPlan:
+            normalized = _normalize_meal_plan_dict(parsed_data)
+            return CompleteMealPlan(**normalized).model_dump()
+        try:
+            return model_cls(**parsed_data).model_dump()
+        except Exception:
+            # Resilient instantiation with defaults
+            return model_cls().model_dump()
+
     raise ValueError(f"Cannot coerce {type(raw_value).__name__} into {model_cls.__name__}")
 
 
-def _state_to_dict(state_obj: Any) -> Dict[str, Any]:
-    """Convert an ADK State object or mapping into a plain Python dictionary."""
-    if not state_obj:
-        return {}
-    if hasattr(state_obj, "to_dict"):
-        return dict(state_obj.to_dict())
-    if isinstance(state_obj, dict):
-        return dict(state_obj)
-    return {k: state_obj[k] for k in state_obj}
-
-
-async def _run_stage_agent(
-    ctx: Context,
-    agent: Agent,
-    prompt: str,
-    state_key: str,
-    model_cls: Type[BaseModel],
-    max_retries: int = 4,
-) -> tuple[Dict[str, Any], Dict[str, Any]]:
-    """Run an LLM agent in an isolated runner seeded with `ctx.state` and sync state back.
-
-    Suppresses intermediate agent chat output so only the final meal plan reaches the user.
-    Includes exponential backoff retry handling for transient 429 quota limits.
-    """
-    initial_state = _state_to_dict(ctx.state)
-
-    last_exc: Exception | None = None
-    for attempt in range(max_retries + 1):
-        runner = InMemoryRunner(agent=agent, app_name="meal_planner_stage")
-        session = await runner.session_service.create_session(
-            app_name="meal_planner_stage",
-            user_id="workflow_user",
-            state=dict(initial_state),
-        )
-
-        last_text = ""
-        try:
-            async for event in runner.run_async(
-                user_id="workflow_user",
-                session_id=session.id,
-                new_message=types.Content(parts=[types.Part(text=prompt)]),
-            ):
-                if event.content and event.content.parts:
-                    texts = [p.text for p in event.content.parts if p.text]
-                    if texts:
-                        last_text = "\n".join(texts)
-            break
-        except Exception as exc:
-            last_exc = exc
-            err_msg = str(exc)
-            is_rate_limited = "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg
-            if not is_rate_limited or attempt >= max_retries:
-                raise
-            await asyncio.sleep(5 * (2**attempt))
-    else:
-        if last_exc is not None:
-            raise last_exc
-
-    updated_session = await runner.session_service.get_session(
-        app_name="meal_planner_stage",
-        user_id="workflow_user",
-        session_id=session.id,
-    )
-    stage_state = _state_to_dict(updated_session.state) if updated_session else {}
-
-    raw_output = stage_state.get(state_key)
-    if raw_output is None and last_text:
-        raw_output = last_text
-    normalized_output = _coerce_model_dict(raw_output, model_cls)
-    stage_state[state_key] = normalized_output
-
-    state_delta: Dict[str, Any] = {}
-    for key, value in stage_state.items():
-        if key not in initial_state or initial_state[key] != value:
-            ctx.state[key] = value
-            state_delta[key] = value
-
-    return normalized_output, state_delta
-
-
 def _format_meal_plan_markdown(plan: CompleteMealPlan) -> str:
-    """Format the Head Chef's CompleteMealPlan into clean, diner-ready Markdown."""
+    """Format CompleteMealPlan into diner-ready Markdown."""
     menu_sections: List[str] = []
     for idx, recipe in enumerate(plan.recipes, 1):
         ingredients_str = "\n  - " + "\n  - ".join(recipe.ingredients) if recipe.ingredients else " None listed"
@@ -212,84 +305,81 @@ def _format_meal_plan_markdown(plan: CompleteMealPlan) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Stage 1: Research Node
+# Stage 1: Coordinated Multi-Agent Meal Plan Generation
 # ---------------------------------------------------------------------------
-@node(name="research_user_request")
-async def research_user_request(ctx: Context, node_input: Any) -> Event:
-    """Workflow step 1: Research and analyze the user's meal planning request."""
-    raw_text = extract_text_from_input(node_input)
-    ctx.state["user_request"] = raw_text
+@node(name="generate_meal_plan")
+async def generate_meal_plan(ctx: Context, node_input: Any) -> Event:
+    """Stage 1: Coordinates recipe research, substitutions, and chef synthesis."""
+    user_query = extract_text_from_input(node_input)
+    if not user_query:
+        user_query = ctx.state.get("user_request", "3-day healthy dinner plan")
+    ctx.state["user_request"] = user_query
 
-    insights_dict, state_delta = await _run_stage_agent(
-        ctx=ctx,
-        agent=create_research_agent(),
-        prompt=f"Analyze this meal planning request and extract culinary research insights:\n\n{raw_text}",
-        state_key="research_insights",
-        model_cls=ResearchInsights,
-    )
-    state_delta["user_request"] = raw_text
-
-    return Event(output=insights_dict, state=state_delta)
-
-
-# ---------------------------------------------------------------------------
-# Stage 2: Validation Node
-# ---------------------------------------------------------------------------
-@node(name="validate_user_request")
-async def validate_user_request(ctx: Context, node_input: Any) -> Event:
-    """Workflow step 2: Validate dietary safety, allergens, and feasibility."""
-    val_dict, state_delta = await _run_stage_agent(
-        ctx=ctx,
-        agent=create_validation_agent(),
-        prompt="Validate the meal planning request and research insights in session state for allergens, dietary conflicts, and feasibility.",
-        state_key="validation_result",
-        model_cls=ValidationResult,
-    )
-    return Event(output=val_dict, state=state_delta)
-
-
-# ---------------------------------------------------------------------------
-# Stage 3: Refinement Node
-# ---------------------------------------------------------------------------
-@node(name="refine_user_request")
-async def refine_user_request(ctx: Context, node_input: Any) -> Event:
-    """Workflow step 3: Refine research and validation into structured chef parameters."""
-    refined_dict, state_delta = await _run_stage_agent(
-        ctx=ctx,
-        agent=create_refinement_agent(),
-        prompt="Refine the user request, research insights, and validation findings into a structured culinary brief.",
-        state_key="refined_request",
-        model_cls=RefinedMealRequest,
-    )
-    return Event(output=refined_dict, state=state_delta)
-
-
-# ---------------------------------------------------------------------------
-# Stage 4: Recipe Sub-Agent Node
-# ---------------------------------------------------------------------------
-@node(name="execute_recipe_sub_agent")
-async def execute_recipe_sub_agent(ctx: Context, node_input: Any) -> Event:
-    """Workflow step 4: Run Recipe Sub-Agent with Google Search & enrich nutrition estimates."""
-    plan_dict, state_delta = await _run_stage_agent(
-        ctx=ctx,
-        agent=create_recipe_agent(),
-        prompt=(
-            "Use google_search to find authentic culinary inspiration matching the user's request "
-            "and refined specification, then return the complete RecipePlan."
-        ),
-        state_key="recipe_plan",
-        model_cls=RecipePlan,
+    root_chef = create_root_recipe_agent()
+    runner = InMemoryRunner(agent=root_chef, app_name="meal_planner_app")
+    session = await runner.session_service.create_session(
+        app_name="meal_planner_app",
+        user_id="workflow_user",
+        state={"user_request": user_query},
     )
 
+    last_text = ""
+    async for event in runner.run_async(
+        user_id="workflow_user",
+        session_id=session.id,
+        new_message=types.Content(parts=[types.Part(text=user_query)]),
+    ):
+        if event.content and event.content.parts:
+            texts = [p.text for p in event.content.parts if p.text]
+            if texts:
+                last_text = "\n".join(texts)
+
+    updated_session = await runner.session_service.get_session(
+        app_name="meal_planner_app",
+        user_id="workflow_user",
+        session_id=session.id,
+    )
+    stage_state = dict(updated_session.state) if updated_session else {}
+
+    raw_output = stage_state.get("final_meal_plan") or last_text
+    plan_dict = _coerce_model_dict(raw_output, CompleteMealPlan)
+
+    # Ensure consolidated_grocery_list is populated
+    grocery_list = plan_dict.get("consolidated_grocery_list") or {}
+    has_items = any(bool(items) for items in grocery_list.values()) if isinstance(grocery_list, dict) else False
+    if not has_items:
+        categorized_groceries: Dict[str, List[str]] = {
+            "Produce": [],
+            "Proteins": [],
+            "Pantry & Dry Goods": [],
+            "Herbs & Seasonings": [],
+        }
+        for rec in plan_dict.get("recipes", []):
+            for ing in rec.get("ingredients", []):
+                ing_lower = str(ing).lower()
+                if any(w in ing_lower for w in ["chicken", "beef", "salmon", "shrimp", "tofu", "fish", "turkey", "pork", "egg"]):
+                    categorized_groceries["Proteins"].append(str(ing))
+                elif any(w in ing_lower for w in ["lemon", "garlic", "onion", "tomato", "spinach", "cucumber", "avocado", "herb", "lettuce", "pepper"]):
+                    categorized_groceries["Produce"].append(str(ing))
+                elif any(w in ing_lower for w in ["salt", "pepper", "cumin", "paprika", "oregano"]):
+                    categorized_groceries["Herbs & Seasonings"].append(str(ing))
+                else:
+                    categorized_groceries["Pantry & Dry Goods"].append(str(ing))
+        plan_dict["consolidated_grocery_list"] = {k: v for k, v in categorized_groceries.items() if v}
+        if not plan_dict["consolidated_grocery_list"]:
+            plan_dict["consolidated_grocery_list"] = {"Pantry & Produce": ["All recipe ingredients listed in menu"]}
+
+    # Calculate nutrition estimates per dish if not already present
     nutrition_records: Dict[str, Any] = {}
     for recipe in plan_dict.get("recipes", []):
+        dish_name = recipe.get("title", "Meal")
         est = estimate_recipe_nutrition(
-            recipe_name=recipe.get("title", "Meal"),
+            recipe_name=dish_name,
             ingredients=recipe.get("ingredients", []),
             servings=recipe.get("servings", 2),
         )
         per_serving = est["data"]["per_serving"]
-        nutrition_records[recipe.get("title", "Meal")] = per_serving
+        nutrition_records[dish_name] = per_serving
         if not recipe.get("nutrition_highlights"):
             recipe["nutrition_highlights"] = {
                 "Calories": per_serving["calories"],
@@ -298,85 +388,16 @@ async def execute_recipe_sub_agent(ctx: Context, node_input: Any) -> Event:
                 "Healthy Fats": per_serving["dietary_fat"],
             }
 
-    ctx.state["nutrition_records"] = nutrition_records
-    ctx.state["recipe_plan"] = plan_dict
-    state_delta["nutrition_records"] = nutrition_records
-    state_delta["recipe_plan"] = plan_dict
-
-    return Event(output=plan_dict, state=state_delta)
-
-
-# ---------------------------------------------------------------------------
-# Stage 5: Kitchen Assistant Sub-Agent Node
-# ---------------------------------------------------------------------------
-@node(name="execute_kitchen_assistant")
-async def execute_kitchen_assistant(ctx: Context, node_input: Any) -> Event:
-    """Workflow step 5: Run Kitchen Assistant Sub-Agent for ingredient swaps & kitchen tips."""
-    report_dict, state_delta = await _run_stage_agent(
-        ctx=ctx,
-        agent=create_kitchen_assistant(),
-        prompt=(
-            "Inspect the recipes in recipe_plan and dietary constraints in refined_request, "
-            "call lookup_substitutes on key ingredients from these recipes, and return a KitchenAssistantReport."
-        ),
-        state_key="substitutes_and_tips",
-        model_cls=KitchenAssistantReport,
-    )
-    return Event(output=report_dict, state=state_delta)
-
-
-# ---------------------------------------------------------------------------
-# Stage 6: Head Chef Synthesis Node
-# ---------------------------------------------------------------------------
-@node(name="synthesize_head_chef_plan")
-async def synthesize_head_chef_plan(ctx: Context, node_input: Any) -> Event:
-    """Workflow step 6: Head Chef compiles the master meal plan from session state."""
-    plan_dict, state_delta = await _run_stage_agent(
-        ctx=ctx,
-        agent=create_head_chef(include_sub_agents=False),
-        prompt=(
-            "Synthesize the recipes from recipe_plan and substitutions from substitutes_and_tips "
-            "into a complete CompleteMealPlan with a consolidated grocery list built from the recipe ingredients."
-        ),
-        state_key="final_meal_plan",
-        model_cls=CompleteMealPlan,
-    )
-
-    # Ensure consolidated_grocery_list is never empty
-    grocery_list = plan_dict.get("consolidated_grocery_list") or {}
-    has_items = any(bool(items) for items in grocery_list.values()) if isinstance(grocery_list, dict) else False
-
-    if not has_items:
-        # Fallback extraction from recipes in state or plan
-        recipes = plan_dict.get("recipes") or (ctx.state.get("recipe_plan", {}).get("recipes", []))
-        categorized_groceries: Dict[str, List[str]] = {
-            "Produce": [],
-            "Proteins": [],
-            "Pantry & Dry Goods": [],
-            "Herbs & Seasonings": [],
-        }
-        for rec in recipes:
-            ing_list = rec.get("ingredients", []) if isinstance(rec, dict) else getattr(rec, "ingredients", [])
-            for ing in ing_list:
-                ing_lower = str(ing).lower()
-                if any(w in ing_lower for w in ["chicken", "beef", "salmon", "shrimp", "tofu", "fish", "turkey", "pork", "egg"]):
-                    categorized_groceries["Proteins"].append(str(ing))
-                elif any(w in ing_lower for w in ["lemon", "garlic", "onion", "tomato", "spinach", "cucumber", "avocado", "herb", "lettuce", "pepper", "cilantro", "parsley", "zucchini"]):
-                    categorized_groceries["Produce"].append(str(ing))
-                elif any(w in ing_lower for w in ["salt", "black pepper", "cumin", "paprika", "oregano", "cinnamon"]):
-                    categorized_groceries["Herbs & Seasonings"].append(str(ing))
-                else:
-                    categorized_groceries["Pantry & Dry Goods"].append(str(ing))
-
-        # Filter empty lists
-        plan_dict["consolidated_grocery_list"] = {k: v for k, v in categorized_groceries.items() if v}
-        if not plan_dict["consolidated_grocery_list"]:
-            plan_dict["consolidated_grocery_list"] = {"Pantry & Produce": ["All recipe ingredients listed in menu"]}
-        ctx.state["final_meal_plan"] = plan_dict
-        state_delta["final_meal_plan"] = plan_dict
-
     complete_plan = CompleteMealPlan(**plan_dict)
+    ctx.state["final_meal_plan"] = plan_dict
+    ctx.state["nutrition_records"] = nutrition_records
+
     meal_plan_message = _format_meal_plan_markdown(complete_plan)
+    state_delta = {
+        "user_request": user_query,
+        "final_meal_plan": plan_dict,
+        "nutrition_records": nutrition_records,
+    }
 
     return Event(
         message=meal_plan_message,
@@ -386,13 +407,13 @@ async def synthesize_head_chef_plan(ctx: Context, node_input: Any) -> Event:
 
 
 # ---------------------------------------------------------------------------
-# Stage 7: Human-in-the-Loop Adequacy Check Node (Bonus)
+# Stage 2: Human-in-the-Loop Adequacy Review Node
 # ---------------------------------------------------------------------------
 @node(name="human_adequacy_check", rerun_on_resume=True)
 async def human_adequacy_check(
     ctx: Context, node_input: Any
 ) -> AsyncGenerator[Union[RequestInput, Event], None]:
-    """Workflow step 7 (Bonus): Interactive Human-in-the-Loop adequacy check."""
+    """Stage 2: Prompts human diner for adequacy confirmation; captures feedback."""
     interrupt_key = "user_adequacy_evaluation"
 
     if interrupt_key not in ctx.resume_inputs:
@@ -417,11 +438,11 @@ async def human_adequacy_check(
     )
 
     if is_adequate:
-        actions = ["User confirmed adequacy. Final plan locked and ready for cooking."]
-        status_msg = "✅ **Plan Approved:** Your meal plan is finalized and ready to cook! Bon Appetit!"
+        actions = ["User confirmed adequacy. Proceeding to finalize plan."]
+        status_msg = "✅ **Feedback Received:** Plan approved by diner."
     else:
         actions = [f"Recorded adjustment notes from user: '{response_str}'"]
-        status_msg = f"📝 **Adjustments Recorded:** Chef team has noted your feedback: '{response_str}'."
+        status_msg = f"📝 **Adjustments Requested:** '{response_str}'. Initiating recipe regeneration..."
 
     feedback = HumanFeedback(
         is_adequate=is_adequate,
@@ -440,18 +461,150 @@ async def human_adequacy_check(
 
 
 # ---------------------------------------------------------------------------
+# Stage 3: Recipe Regeneration or Plan Finalization Node
+# ---------------------------------------------------------------------------
+@node(name="refine_or_finalize_plan")
+async def refine_or_finalize_plan(ctx: Context, node_input: Any) -> Event:
+    """Stage 3: Regenerates recipes if is_adequate=False, or finalizes plan if is_adequate=True."""
+    feedback_dict = ctx.state.get("human_feedback") or {}
+    is_adequate = feedback_dict.get("is_adequate", True)
+    user_feedback = feedback_dict.get("user_feedback", "")
+    current_plan = ctx.state.get("final_meal_plan") or {}
+    orig_query = ctx.state.get("user_request", "healthy meal plan")
+
+    if is_adequate:
+        final_message = (
+            "🎉 **Plan Locked & Approved!**\n\n"
+            "Your meal plan is fully finalized and ready for the kitchen. "
+            "Enjoy cooking your delicious, tailored meals! Bon Appetit!"
+        )
+        return Event(
+            message=final_message,
+            output=current_plan,
+            state={"final_meal_plan": current_plan},
+        )
+
+    # If is_adequate is False, regenerate recipes incorporating user feedback
+    refine_prompt = (
+        f"The user reviewed the previously generated meal plan and requested the following modifications:\n"
+        f"USER FEEDBACK: \"{user_feedback}\"\n\n"
+        f"ORIGINAL REQUEST: \"{orig_query}\"\n"
+        f"PREVIOUS OVERVIEW: {current_plan.get('chef_overview', '')}\n"
+        f"PREVIOUS DISHES: {[r.get('title') for r in current_plan.get('recipes', [])]}\n\n"
+        f"Please regenerate and refine the meal plan and recipes to satisfy the user's feedback while preserving valid dietary constraints. "
+        f"Provide the complete updated meal plan in structured JSON format."
+    )
+
+    root_chef = create_root_recipe_agent()
+    runner = InMemoryRunner(agent=root_chef, app_name="meal_planner_app")
+    session = await runner.session_service.create_session(
+        app_name="meal_planner_app",
+        user_id="workflow_user",
+        state={
+            "user_request": refine_prompt,
+            "previous_plan": current_plan,
+            "user_feedback": user_feedback,
+        },
+    )
+
+    last_text = ""
+    async for event in runner.run_async(
+        user_id="workflow_user",
+        session_id=session.id,
+        new_message=types.Content(parts=[types.Part(text=refine_prompt)]),
+    ):
+        if event.content and event.content.parts:
+            texts = [p.text for p in event.content.parts if p.text]
+            if texts:
+                last_text = "\n".join(texts)
+
+    updated_session = await runner.session_service.get_session(
+        app_name="meal_planner_app",
+        user_id="workflow_user",
+        session_id=session.id,
+    )
+    stage_state = dict(updated_session.state) if updated_session else {}
+
+    raw_output = stage_state.get("final_meal_plan") or last_text
+    plan_dict = _coerce_model_dict(raw_output, CompleteMealPlan)
+
+    # Ensure consolidated_grocery_list is populated
+    grocery_list = plan_dict.get("consolidated_grocery_list") or {}
+    has_items = any(bool(items) for items in grocery_list.values()) if isinstance(grocery_list, dict) else False
+    if not has_items:
+        categorized_groceries: Dict[str, List[str]] = {
+            "Produce": [],
+            "Proteins": [],
+            "Pantry & Dry Goods": [],
+            "Herbs & Seasonings": [],
+        }
+        for rec in plan_dict.get("recipes", []):
+            for ing in rec.get("ingredients", []):
+                ing_lower = str(ing).lower()
+                if any(w in ing_lower for w in ["chicken", "beef", "salmon", "shrimp", "tofu", "fish", "turkey", "pork", "egg"]):
+                    categorized_groceries["Proteins"].append(str(ing))
+                elif any(w in ing_lower for w in ["lemon", "garlic", "onion", "tomato", "spinach", "cucumber", "avocado", "herb", "lettuce", "pepper"]):
+                    categorized_groceries["Produce"].append(str(ing))
+                elif any(w in ing_lower for w in ["salt", "pepper", "cumin", "paprika", "oregano"]):
+                    categorized_groceries["Herbs & Seasonings"].append(str(ing))
+                else:
+                    categorized_groceries["Pantry & Dry Goods"].append(str(ing))
+        plan_dict["consolidated_grocery_list"] = {k: v for k, v in categorized_groceries.items() if v}
+        if not plan_dict["consolidated_grocery_list"]:
+            plan_dict["consolidated_grocery_list"] = {"Pantry & Produce": ["All recipe ingredients listed in menu"]}
+
+    # Calculate nutrition estimates per dish for regenerated recipes
+    nutrition_records: Dict[str, Any] = {}
+    for recipe in plan_dict.get("recipes", []):
+        dish_name = recipe.get("title", "Meal")
+        est = estimate_recipe_nutrition(
+            recipe_name=dish_name,
+            ingredients=recipe.get("ingredients", []),
+            servings=recipe.get("servings", 2),
+        )
+        per_serving = est["data"]["per_serving"]
+        nutrition_records[dish_name] = per_serving
+        if not recipe.get("nutrition_highlights"):
+            recipe["nutrition_highlights"] = {
+                "Calories": per_serving["calories"],
+                "Protein": per_serving["protein"],
+                "Carbohydrates": per_serving["carbohydrates"],
+                "Healthy Fats": per_serving["dietary_fat"],
+            }
+
+    complete_plan = CompleteMealPlan(**plan_dict)
+    actions = feedback_dict.get("refinement_actions_taken", [])
+    actions.append(f"Regenerated recipes and consolidated grocery list based on feedback: '{user_feedback}'")
+    feedback_dict["refinement_actions_taken"] = actions
+
+    ctx.state["final_meal_plan"] = plan_dict
+    ctx.state["nutrition_records"] = nutrition_records
+    ctx.state["human_feedback"] = feedback_dict
+
+    regen_markdown = (
+        f"🔄 **Regenerated Meal Plan (Refined per your feedback: \"{user_feedback}\")**\n\n"
+        + _format_meal_plan_markdown(complete_plan)
+    )
+
+    return Event(
+        message=regen_markdown,
+        output=plan_dict,
+        state={
+            "final_meal_plan": plan_dict,
+            "nutrition_records": nutrition_records,
+            "human_feedback": feedback_dict,
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
 # Root Meal Planning Workflow Definition
 # ---------------------------------------------------------------------------
 def create_meal_planning_workflow(name: str = "recipe_agent") -> Workflow:
-    """Build and return the complete ADK Meal Planning Workflow graph."""
+    """Build and return the 3-step (Generation -> HITL Review -> Refinement/Finalization) Workflow."""
     edges = [
-        (START, research_user_request),
-        (research_user_request, validate_user_request),
-        (validate_user_request, refine_user_request),
-        (refine_user_request, execute_recipe_sub_agent),
-        (execute_recipe_sub_agent, execute_kitchen_assistant),
-        (execute_kitchen_assistant, synthesize_head_chef_plan),
-        (synthesize_head_chef_plan, human_adequacy_check),
+        (START, generate_meal_plan),
+        (generate_meal_plan, human_adequacy_check),
+        (human_adequacy_check, refine_or_finalize_plan),
     ]
-
     return Workflow(name=name, edges=edges)

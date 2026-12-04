@@ -1,7 +1,9 @@
 """Interactive Runner and Demonstration for Meal Planning Multi-Agent System.
 
-Executes the 7-stage multi-agent workflow and outputs ONLY the clean Final Meal Plan
-to the user, followed by the interactive Human-in-the-Loop adequacy check.
+Executes the 3-stage multi-agent workflow:
+1. Stage 1: Initial meal plan generation via coordinated sub-agents.
+2. Stage 2: Human-in-the-Loop adequacy check (pauses for feedback).
+3. Stage 3: Decision logic (plan locking on approval, or automated recipe regeneration on feedback).
 
 Usage:
   python run_demo.py                  # Interactive
@@ -15,7 +17,7 @@ from typing import Optional
 from google.genai import types
 from google.adk.runners import InMemoryRunner
 
-from app.agent import app
+from app.agent import app, root_agent, recipe_agent
 
 
 def print_banner(text: str, char: str = "="):
@@ -81,18 +83,19 @@ async def run_meal_planner_demo(
         )
         state = session_snapshot.state
         print_banner("INTERNAL SESSION STATE DIAGNOSTICS (--verbose)", char="-")
-        if "research_insights" in state:
-            r = state["research_insights"]
-            print_section("Stage 1: Research Insights")
-            print(f"  • Cuisine: {r.get('detected_cuisine')} | Focus: {r.get('nutritional_focus')}")
-        if "validation_result" in state:
-            v = state["validation_result"]
-            print_section("Stage 2: Validation Result")
-            print(f"  • Valid: {v.get('is_valid')} | Allergen Check: {v.get('allergen_safety_check')}")
-        if "refined_request" in state:
-            rf = state["refined_request"]
-            print_section("Stage 3: Refined Request")
-            print(f"  • Goal: {rf.get('goal_statement')} | Portions: {rf.get('servings')}")
+        if "user_request" in state:
+            print_section("User Request in State")
+            print(f"  • {state['user_request']}")
+        if "final_meal_plan" in state:
+            p = state["final_meal_plan"]
+            print_section("Final Meal Plan Generated")
+            print(f"  • Title: {p.get('plan_title')}")
+            print(f"  • Recipes Count: {len(p.get('recipes', []))}")
+            print(f"  • Grocery Aisles: {list((p.get('consolidated_grocery_list') or {}).keys())}")
+        if "nutrition_records" in state:
+            print_section("Macronutrient Estimates")
+            for dish, macros in state["nutrition_records"].items():
+                print(f"  • {dish}: {macros}")
 
     # Human-in-the-Loop Adequacy Review
     if hitl_paused:
