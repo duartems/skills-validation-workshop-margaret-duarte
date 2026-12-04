@@ -1,0 +1,68 @@
+[
+  {
+    "operator_id": "OP-VAL-01",
+    "name": "Erickson, Lars",
+    "station_id": "VALDEZ_CAMP",
+    "assigned_plow": "Plow-101",
+    "shift_start": "2026-12-04T06:00:00Z",
+    "consecutive_driving_hours": 3.5,
+    "max_allowable_shift_hours": 12.0,
+    "mandatory_rest_due_in_hours": 8.5,
+    "fit_for_duty": true
+  },
+  {
+    "operator_id": "OP-TP-01",
+    "name": "Miller, James",
+    "station_id": "THOMPSON_PASS_CAMP",
+    "assigned_plow": "Plow-102",
+    "shift_start": "2026-12-04T04:30:00Z",
+    "consecutive_driving_hours": 4.5,
+    "max_allowable_shift_hours": 12.0,
+    "mandatory_rest_due_in_hours": 7.5,
+    "fit_for_duty": true
+  },
+  {
+    "operator_id": "OP-TP-02",
+    "name": "Novak, Stan",
+    "station_id": "THOMPSON_PASS_CAMP",
+    "assigned_plow": "Plow-103",
+    "shift_start": "2026-12-04T07:00:00Z",
+    "consecutive_driving_hours": 1.0,
+    "max_allowable_shift_hours": 12.0,
+    "mandatory_rest_due_in_hours": 11.0,
+    "fit_for_duty": true
+  },
+  {
+    "operator_id": "OP-ERN-01",
+    "name": "O'Connor, Patrick",
+    "station_id": "ERNESTINE_CAMP",
+    "assigned_plow": "Plow-104",
+    "shift_start": "2026-12-04T05:00:00Z",
+    "consecutive_driving_hours": 5.0,
+    "max_allowable_shift_hours": 12.0,
+    "mandatory_rest_due_in_hours": 7.0,
+    "fit_for_duty": true
+  },
+  {
+    "operator_id": "OP-ERN-02",
+    "name": "Kowalski, Anna",
+    "station_id": "ERNESTINE_CAMP",
+    "assigned_plow": "Plow-105",
+    "shift_start": "2026-12-04T02:00:00Z",
+    "consecutive_driving_hours": 8.0,
+    "max_allowable_shift_hours": 12.0,
+    "mandatory_rest_due_in_hours": 4.0,
+    "fit_for_duty": true
+  },
+  {
+    "operator_id": "OP-GLN-01",
+    "name": "Tikhonov, Dmitri",
+    "station_id": "GLENNALLEN_CAMP",
+    "assigned_plow": "Plow-106",
+    "shift_start": "2026-12-04T06:30:00Z",
+    "consecutive_driving_hours": 2.0,
+    "max_allowable_shift_hours": 12.0,
+    "mandatory_rest_due_in_hours": 10.0,
+    "fit_for_duty": true
+  }
+]

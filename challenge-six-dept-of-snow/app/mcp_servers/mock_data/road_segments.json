@@ -1,0 +1,100 @@
+[
+  {
+    "segment_id": "SEG-RICH-01",
+    "name": "Valdez to Keystone Canyon Entry",
+    "highway": "Richardson Hwy",
+    "start_milepost": 0.0,
+    "end_milepost": 13.0,
+    "priority_tier": 1,
+    "status": "OPEN",
+    "restrictions": "NONE",
+    "coordinates": [
+      [-146.3483, 61.1308],
+      [-145.9200, 61.1600]
+    ]
+  },
+  {
+    "segment_id": "SEG-RICH-02",
+    "name": "Keystone Canyon Gorge",
+    "highway": "Richardson Hwy",
+    "start_milepost": 13.0,
+    "end_milepost": 18.0,
+    "priority_tier": 1,
+    "status": "CHAINS_REQUIRED",
+    "restrictions": "Commercial vehicles > 10,000 lbs must chain up. Avalanche chute risk at MP 16.",
+    "coordinates": [
+      [-145.9200, 61.1600],
+      [-145.8500, 61.1650]
+    ]
+  },
+  {
+    "segment_id": "SEG-RICH-03",
+    "name": "Thompson Pass Summit Corridor",
+    "highway": "Richardson Hwy",
+    "start_milepost": 18.0,
+    "end_milepost": 35.0,
+    "priority_tier": 1,
+    "status": "CAUTION",
+    "restrictions": "Blizzard warning active. Whiteout conditions MP 22-30. Heavy plowing in progress.",
+    "coordinates": [
+      [-145.8500, 61.1650],
+      [-145.5410, 61.1890]
+    ]
+  },
+  {
+    "segment_id": "SEG-RICH-04",
+    "name": "Tsaina River to Tiekel River",
+    "highway": "Richardson Hwy",
+    "start_milepost": 35.0,
+    "end_milepost": 50.0,
+    "priority_tier": 2,
+    "status": "OPEN",
+    "restrictions": "Chemical de-icers prohibited within 500ft of Tsaina River (MP 35). Sand-salt mix only.",
+    "coordinates": [
+      [-145.5410, 61.1890],
+      [-145.3200, 61.3100]
+    ]
+  },
+  {
+    "segment_id": "SEG-RICH-05",
+    "name": "Tiekel to Ernestine Station",
+    "highway": "Richardson Hwy",
+    "start_milepost": 50.0,
+    "end_milepost": 65.0,
+    "priority_tier": 2,
+    "status": "OPEN",
+    "restrictions": "NONE",
+    "coordinates": [
+      [-145.3200, 61.3100],
+      [-145.2450, 61.4280]
+    ]
+  },
+  {
+    "segment_id": "SEG-RICH-06",
+    "name": "Ernestine to Tonsina",
+    "highway": "Richardson Hwy",
+    "start_milepost": 65.0,
+    "end_milepost": 85.0,
+    "priority_tier": 2,
+    "status": "OPEN",
+    "restrictions": "NONE",
+    "coordinates": [
+      [-145.2450, 61.4280],
+      [-145.1830, 61.6630]
+    ]
+  },
+  {
+    "segment_id": "SEG-RICH-07",
+    "name": "Tonsina to Glennallen Junction",
+    "highway": "Richardson Hwy",
+    "start_milepost": 85.0,
+    "end_milepost": 130.0,
+    "priority_tier": 2,
+    "status": "OPEN",
+    "restrictions": "Extreme cold advisory (-20F). Watch for frost heaves.",
+    "coordinates": [
+      [-145.1830, 61.6630],
+      [-145.5340, 62.1090]
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "corridor_id": "corridor_richardson_hwy",
+    "highway_name": "Richardson Highway",
+    "route_number": "AK-4",
+    "covered": true,
+    "start_milepost": 0.0,
+    "end_milepost": 266.0,
+    "start_location": "Valdez Port (MP 0.0)",
+    "end_location": "Delta Junction (MP 266.0)",
+    "capabilities_json": "{\"routing\": true, \"telemetry\": true, \"rwis\": true}",
+    "description": "Primary ADS storm response corridor across Thompson Pass, Copper Center, and Delta Junction."
+  },
+  {
+    "corridor_id": "corridor_glenn_hwy",
+    "highway_name": "Glenn Highway",
+    "route_number": "AK-1",
+    "covered": false,
+    "start_milepost": 0.0,
+    "end_milepost": 189.0,
+    "start_location": "Anchorage (MP 0.0)",
+    "end_location": "Glennallen Junction (MP 189.0)",
+    "capabilities_json": "{\"routing\": false, \"telemetry\": false, \"rwis\": false}",
+    "description": "Glenn Highway (AK-1) is outside current ADS district telemetry and routing database coverage (data pending Phase 2 rollout)."
+  }
+]

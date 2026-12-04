@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  osrm-alaska:
+    image: osrm/osrm-backend:latest
+    container_name: ads-osrm-alaska
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/data
+    command: osrm-routed --algorithm mld /data/alaska-latest.osrm --max-table-size 1000 --port 5000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/nearest/v1/driving/-146.3483,61.1308"]
+      interval: 10s
+      timeout: 5s
+      retries: 3

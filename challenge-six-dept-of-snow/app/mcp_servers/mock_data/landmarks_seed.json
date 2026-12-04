@@ -1,0 +1,119 @@
+[
+  {
+    "landmark_id": "lm_valdez",
+    "name": "Valdez",
+    "aliases_json": "[\"Valdez Port\", \"Valdez City\", \"Valdez Camp\", \"Valdez Maintenance Camp\"]",
+    "highway": "Richardson Highway",
+    "milepost": 0.0,
+    "latitude": 61.1308,
+    "longitude": -146.3483
+  },
+  {
+    "landmark_id": "lm_keystone_canyon",
+    "name": "Keystone Canyon",
+    "aliases_json": "[\"Keystone\", \"Keystone Canyon Falls\", \"Bridal Veil Falls\"]",
+    "highway": "Richardson Highway",
+    "milepost": 14.0,
+    "latitude": 61.0820,
+    "longitude": -145.9810
+  },
+  {
+    "landmark_id": "lm_heiden_view",
+    "name": "Heiden View",
+    "aliases_json": "[\"Heiden View Pullout\", \"Heiden\"]",
+    "highway": "Richardson Highway",
+    "milepost": 25.0,
+    "latitude": 61.1250,
+    "longitude": -145.7410
+  },
+  {
+    "landmark_id": "lm_thompson_pass",
+    "name": "Thompson Pass",
+    "aliases_json": "[\"Thompson Pass Summit\", \"The Pass\", \"Thompson Pass Camp\"]",
+    "highway": "Richardson Highway",
+    "milepost": 26.0,
+    "latitude": 61.1300,
+    "longitude": -145.7350
+  },
+  {
+    "landmark_id": "lm_worthington_glacier",
+    "name": "Worthington Glacier",
+    "aliases_json": "[\"Worthington Glacier State Recreation Site\", \"Worthington\"]",
+    "highway": "Richardson Highway",
+    "milepost": 29.0,
+    "latitude": 61.1710,
+    "longitude": -145.6880
+  },
+  {
+    "landmark_id": "lm_tsaina_river",
+    "name": "Tsaina River",
+    "aliases_json": "[\"Tsaina River Bridge\", \"Tsaina Lodge\", \"Tsaina\"]",
+    "highway": "Richardson Highway",
+    "milepost": 35.0,
+    "latitude": 61.2050,
+    "longitude": -145.5410
+  },
+  {
+    "landmark_id": "lm_tiekel_river",
+    "name": "Tiekel River",
+    "aliases_json": "[\"Tiekel River Lodge\", \"Tiekel\"]",
+    "highway": "Richardson Highway",
+    "milepost": 56.0,
+    "latitude": 61.3410,
+    "longitude": -145.2890
+  },
+  {
+    "landmark_id": "lm_ernestine_camp",
+    "name": "Ernestine Camp",
+    "aliases_json": "[\"Ernestine Maintenance Camp\", \"Ernestine\"]",
+    "highway": "Richardson Highway",
+    "milepost": 62.0,
+    "latitude": 61.4280,
+    "longitude": -145.2340
+  },
+  {
+    "landmark_id": "lm_tonsina_river",
+    "name": "Tonsina River",
+    "aliases_json": "[\"Tonsina River Bridge\", \"Tonsina\"]",
+    "highway": "Richardson Highway",
+    "milepost": 79.0,
+    "latitude": 61.6620,
+    "longitude": -145.1840
+  },
+  {
+    "landmark_id": "lm_copper_center",
+    "name": "Copper Center",
+    "aliases_json": "[\"Copper Center Junction\", \"Copper River\"]",
+    "highway": "Richardson Highway",
+    "milepost": 101.0,
+    "latitude": 61.9610,
+    "longitude": -145.3120
+  },
+  {
+    "landmark_id": "lm_glennallen",
+    "name": "Glennallen",
+    "aliases_json": "[\"Glennallen Junction\", \"Glennallen Hub\"]",
+    "highway": "Richardson Highway",
+    "milepost": 115.0,
+    "latitude": 62.1090,
+    "longitude": -145.5340
+  },
+  {
+    "landmark_id": "lm_paxson",
+    "name": "Paxson",
+    "aliases_json": "[\"Paxson Lake\", \"Paxson Junction\"]",
+    "highway": "Richardson Highway",
+    "milepost": 186.0,
+    "latitude": 63.0310,
+    "longitude": -145.5020
+  },
+  {
+    "landmark_id": "lm_delta_junction",
+    "name": "Delta Junction",
+    "aliases_json": "[\"Delta\", \"Richardson MP 266\"]",
+    "highway": "Richardson Highway",
+    "milepost": 266.0,
+    "latitude": 64.0378,
+    "longitude": -145.7308
+  }
+]

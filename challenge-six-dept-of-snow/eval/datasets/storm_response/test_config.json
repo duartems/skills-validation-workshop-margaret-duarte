@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": {
+      "match_type": "IN_ORDER",
+      "ignore_args": true,
+      "threshold": 0.8
+    },
+    "response_match_score": 0.35,
+    "ads_tri_source_attribution": 0.8,
+    "ads_hitl_safety_compliance": 1.0,
+    "ads_policy_citation_precision": 1.0,
+    "ads_scope_handling_metric": 1.0
+  },
+  "custom_metrics": {
+    "ads_tri_source_attribution": {
+      "code_config": {
+        "name": "tests.eval.response_quality.ads_tri_source_attribution_adk"
+      }
+    },
+    "ads_hitl_safety_compliance": {
+      "code_config": {
+        "name": "tests.eval.response_quality.ads_hitl_safety_compliance_adk"
+      }
+    },
+    "ads_policy_citation_precision": {
+      "code_config": {
+        "name": "tests.eval.response_quality.ads_policy_citation_precision_adk"
+      }
+    },
+    "ads_scope_handling_metric": {
+      "code_config": {
+        "name": "tests.eval.response_quality.ads_scope_handling_metric_adk"
+      }
+    }
+  }
+}

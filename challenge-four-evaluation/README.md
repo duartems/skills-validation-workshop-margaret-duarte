@@ -2,6 +2,7 @@
 
 Simple ReAct agent
 Agent generated with `agents-cli` version `1.8.0`
+Reports are available in /reports.
 
 ## Project Structure
 

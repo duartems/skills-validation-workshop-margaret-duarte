@@ -1,0 +1,13 @@
+{
+  "pending_operation": {
+    "owner_id": "690aefc3208d4a8087aa26d64f3f96c9",
+    "state": "running",
+    "operation_name": "projects/341199708394/locations/us-central1/reasoningEngines/6404487281394057216/operations/1180894828469157888",
+    "project": "qwiklabs-gcp-02-df2b3d18a9ad",
+    "location": "us-central1",
+    "deployment_target": "agent_runtime",
+    "started_at": "2026-12-04T19:41:51.658273+00:00",
+    "owner_pid": 12768,
+    "owner_host": "FF00339"
+  }
+}

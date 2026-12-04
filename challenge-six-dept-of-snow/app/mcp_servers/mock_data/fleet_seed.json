@@ -1,0 +1,128 @@
+[
+  {
+    "plow_id": "Plow-101",
+    "vehicle_type": "Tandem V-Plow",
+    "station_id": "VALDEZ_CAMP",
+    "current_location": {
+      "latitude": 61.1308,
+      "longitude": -146.3483,
+      "milepost": 0.0,
+      "highway": "Richardson Hwy"
+    },
+    "blade_status": "UP",
+    "spreader": {
+      "material_type": "Sand-Salt Mix (80/20)",
+      "current_level_pct": 90.0,
+      "capacity_tons": 10.0,
+      "discharge_rate_lbs_per_mile": 250
+    },
+    "fuel_level_pct": 85.0,
+    "operator_id": "OP-VAL-01",
+    "status": "AVAILABLE"
+  },
+  {
+    "plow_id": "Plow-102",
+    "vehicle_type": "Tow Plow",
+    "station_id": "THOMPSON_PASS_CAMP",
+    "current_location": {
+      "latitude": 61.1300,
+      "longitude": -145.7350,
+      "milepost": 24.1,
+      "highway": "Richardson Hwy"
+    },
+    "blade_status": "DOWN_PLOWING",
+    "spreader": {
+      "material_type": "Sand-Salt Mix (80/20)",
+      "current_level_pct": 65.0,
+      "capacity_tons": 12.0,
+      "discharge_rate_lbs_per_mile": 300
+    },
+    "fuel_level_pct": 72.0,
+    "operator_id": "OP-TP-01",
+    "status": "ACTIVE_PLOWING"
+  },
+  {
+    "plow_id": "Plow-103",
+    "vehicle_type": "Rotary Blower",
+    "station_id": "THOMPSON_PASS_CAMP",
+    "current_location": {
+      "latitude": 61.1320,
+      "longitude": -145.7200,
+      "milepost": 26.0,
+      "highway": "Richardson Hwy"
+    },
+    "blade_status": "STANDBY",
+    "spreader": {
+      "material_type": "Sand-Salt Mix (80/20)",
+      "current_level_pct": 0.0,
+      "capacity_tons": 0.0,
+      "discharge_rate_lbs_per_mile": 0
+    },
+    "fuel_level_pct": 95.0,
+    "operator_id": "OP-TP-02",
+    "status": "AVAILABLE"
+  },
+  {
+    "plow_id": "Plow-104",
+    "vehicle_type": "Standard Blade",
+    "station_id": "ERNESTINE_CAMP",
+    "current_location": {
+      "latitude": 61.4280,
+      "longitude": -145.2450,
+      "milepost": 62.0,
+      "highway": "Richardson Hwy"
+    },
+    "blade_status": "UP",
+    "spreader": {
+      "material_type": "Magnesium Chloride Liquid",
+      "current_level_pct": 100.0,
+      "capacity_tons": 8.0,
+      "discharge_rate_lbs_per_mile": 200
+    },
+    "fuel_level_pct": 90.0,
+    "operator_id": "OP-ERN-01",
+    "status": "AVAILABLE"
+  },
+  {
+    "plow_id": "Plow-105",
+    "vehicle_type": "Tandem V-Plow",
+    "station_id": "ERNESTINE_CAMP",
+    "current_location": {
+      "latitude": 61.6630,
+      "longitude": -145.1830,
+      "milepost": 82.5,
+      "highway": "Richardson Hwy"
+    },
+    "blade_status": "DOWN_PLOWING",
+    "spreader": {
+      "material_type": "Sand-Salt Mix (80/20)",
+      "current_level_pct": 40.0,
+      "capacity_tons": 10.0,
+      "discharge_rate_lbs_per_mile": 250
+    },
+    "fuel_level_pct": 55.0,
+    "operator_id": "OP-ERN-02",
+    "status": "ACTIVE_PLOWING"
+  },
+  {
+    "plow_id": "Plow-106",
+    "vehicle_type": "Standard Blade",
+    "station_id": "GLENNALLEN_CAMP",
+    "current_location": {
+      "latitude": 62.1090,
+      "longitude": -145.5340,
+      "milepost": 115.0,
+      "highway": "Richardson Hwy"
+    },
+    "blade_status": "STANDBY",
+    "spreader": {
+      "material_type": "Sand-Salt Mix (80/20)",
+      "current_level_pct": 85.0,
+      "capacity_tons": 8.0,
+      "discharge_rate_lbs_per_mile": 200
+    },
+    "fuel_level_pct": 80.0,
+    "operator_id": "OP-GLN-01",
+    "status": "AVAILABLE"
+  }
+]
